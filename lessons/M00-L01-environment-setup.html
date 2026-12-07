@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M00-L01 · Environment setup</title>
+<meta name="lesson-id" content="M00-L01">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">Module 00 · Kickoff &amp; Tooling · Lesson M00-L01</div>
+  <h1>Environment setup: Python, uv, VS Code, first script</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>35 min</b></span>
+    <span class="chip">Type: <b>Lesson</b></span>
+    <span class="chip">Requires: <b>nothing — start here</b></span>
+  </div>
+  <p class="lead">You will install a modern Python toolchain, understand how it maps to the Node.js tools you already know, and run your first Python script with a real dependency.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Install Python 3.13 and <code>uv</code> — the modern package and project manager.</li>
+    <li>Map Python tooling to the Node.js world (npm, package.json, node_modules, nvm, npx).</li>
+    <li>Understand what a <strong>virtual environment</strong> is and why every project needs one.</li>
+    <li>Create a project, add dependencies, and run code with <code>uv run</code>.</li>
+    <li>Configure VS Code for Python: interpreter, Pylance, Ruff.</li>
+  </ul>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#why">Why Python for backend and AI</a></li>
+    <li><a href="#bridge">Node.js → Python tooling map</a></li>
+    <li><a href="#install">Install uv and Python</a></li>
+    <li><a href="#project">Create your first project</a></li>
+    <li><a href="#venv">Virtual environments explained</a></li>
+    <li><a href="#deps">Dependencies and the lockfile</a></li>
+    <li><a href="#vscode">VS Code setup</a></li>
+    <li><a href="#repl">The REPL and your first real script</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<h2 id="why">1. Why Python for backend and AI</h2>
+<p>Python is one of the main languages for backend services (FastAPI, Django) and the <em>default</em> language for AI and machine learning (PyTorch, the Anthropic and OpenAI SDKs, LangGraph, Hugging Face). Many companies now look for one profile: a backend engineer who can also ship AI features. That is exactly the profile this course builds.</p>
+<p>Good news for you: as a Node.js developer you already understand servers, async I/O, packages, REST and SQL. You are not learning programming — you are learning a <strong>new dialect and a new ecosystem</strong>. That is much faster.</p>
+
+<h2 id="bridge">2. Node.js → Python tooling map</h2>
+<div class="callout bridge"><span class="title">JS → Python bridge</span>
+<table>
+  <tr><th>Node.js world</th><th>Python world (this course)</th><th>Comment</th></tr>
+  <tr><td><code>node</code></td><td><code>python</code></td><td>The interpreter (the program that runs your code).</td></tr>
+  <tr><td><code>nvm</code> / <code>fnm</code></td><td><code>uv python install</code></td><td>Install and switch runtime versions.</td></tr>
+  <tr><td><code>npm</code> / <code>pnpm</code></td><td><code>uv</code></td><td>Package + project manager. Written in Rust, very fast.</td></tr>
+  <tr><td><code>package.json</code></td><td><code>pyproject.toml</code></td><td>Project metadata and dependencies.</td></tr>
+  <tr><td><code>package-lock.json</code></td><td><code>uv.lock</code></td><td>Exact versions of everything. Commit it.</td></tr>
+  <tr><td><code>node_modules/</code></td><td><code>.venv/</code></td><td>Installed packages for this project. Do not commit it.</td></tr>
+  <tr><td><code>npx eslint</code></td><td><code>uvx ruff</code></td><td>Run a tool without adding it to the project.</td></tr>
+  <tr><td><code>npm run dev</code></td><td><code>uv run …</code></td><td>Run a command inside the project environment.</td></tr>
+  <tr><td>ESLint + Prettier</td><td>Ruff</td><td>One tool for linting and formatting.</td></tr>
+  <tr><td>Jest / Vitest</td><td>pytest</td><td>Testing (module M03).</td></tr>
+  <tr><td>TypeScript compiler</td><td>mypy / Pylance</td><td>Type checking. In Python, types are hints — they do not change how code runs.</td></tr>
+</table>
+</div>
+<div class="callout note"><span class="title">Why uv and not pip?</span>
+<p>You will see <code>pip</code> and <code>python -m venv</code> in many tutorials. They still work, but you have to combine several tools by hand. <code>uv</code> replaces pip, venv, pip-tools, pyenv and pipx with one fast tool, and it has become a common choice in new projects. You will still meet pip in older codebases, so we will mention it where it matters.</p>
+</div>
+
+<h2 id="install">3. Install uv and Python</h2>
+<h3>Step 1 — install uv</h3>
+<pre data-label="macOS / Linux (terminal)"><code class="language-bash">curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+<pre data-label="Windows (PowerShell)"><code class="language-powershell">powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+<p>Close and reopen the terminal so the new <strong>PATH</strong> is loaded, then check:</p>
+<pre data-label="terminal"><code class="language-bash">uv --version</code></pre>
+
+<h3>Step 2 — install Python</h3>
+<pre data-label="terminal"><code class="language-bash">uv python install 3.13
+uv python list --only-installed</code></pre>
+<p>uv keeps its own Python builds, so you do not break the system Python that your OS may depend on.</p>
+<div class="callout warn"><span class="title">Windows note</span>
+<p>On Windows, the command <code>python</code> may open the Microsoft Store. Do not worry: in this course you almost always run code through <code>uv run</code>, which picks the correct Python automatically.</p>
+</div>
+
+<h2 id="project">4. Create your first project</h2>
+<pre data-label="terminal"><code class="language-bash">mkdir -p ~/code/python-backend-path/practice
+cd ~/code/python-backend-path/practice
+uv init M00 --python 3.13
+cd M00
+uv run main.py</code></pre>
+<p>You should see <code>Hello from m00!</code>. What happened?</p>
+<ol>
+  <li><code>uv init</code> created the project files.</li>
+  <li><code>uv run</code> noticed there was no environment yet, created <code>.venv/</code>, and ran <code>main.py</code> inside it.</li>
+</ol>
+<pre data-label="project structure"><code class="language-plaintext">M00/
+├── .python-version   # which Python this project uses (like .nvmrc)
+├── .venv/            # created on first `uv run` (like node_modules)
+├── README.md
+├── main.py
+└── pyproject.toml    # like package.json</code></pre>
+<pre data-label="pyproject.toml"><code class="language-toml">[project]
+name = "m00"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = "&gt;=3.13"
+dependencies = []</code></pre>
+
+<h2 id="venv">5. Virtual environments explained</h2>
+<p>In Node.js, packages are installed into <code>node_modules</code> next to your project automatically. Python's default behaviour is different: <code>pip install</code> puts packages into one <strong>global</strong> place for that Python installation. If project A needs <code>Django 4</code> and project B needs <code>Django 5</code>, they conflict.</p>
+<p>A <strong>virtual environment</strong> (venv) solves this. It is a folder (<code>.venv/</code>) with a link to a Python interpreter and its own private <code>site-packages</code> folder for libraries. One project = one venv.</p>
+<div class="callout note"><span class="title">Rule of thumb</span>
+<p>Never install project libraries globally. With uv you do not need to "activate" the venv by hand — <code>uv run</code> and <code>uv add</code> always use the project's <code>.venv</code>. (Manual activation still exists: <code>source .venv/bin/activate</code> on macOS/Linux, <code>.venv\Scripts\activate</code> on Windows.)</p>
+</div>
+
+<h2 id="deps">6. Dependencies and the lockfile</h2>
+<pre data-label="terminal"><code class="language-bash">uv add httpx                  # runtime dependency  (npm install httpx)
+uv add --dev ruff pytest      # dev dependencies     (npm install -D …)
+uv remove httpx               # remove               (npm uninstall)
+uv sync                       # install exactly what uv.lock says (npm ci)
+uv tree                       # show the dependency tree</code></pre>
+<p>After <code>uv add httpx</code>, your <code>pyproject.toml</code> gets <code>dependencies = ["httpx&gt;=0.28.1"]</code> (the version may differ) and a <code>uv.lock</code> file appears.</p>
+<div class="callout warn"><span class="title">What to commit</span>
+<p>Commit <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>. Never commit <code>.venv/</code> — <code>uv init</code> already adds it to <code>.gitignore</code>.</p>
+</div>
+
+<h2 id="vscode">7. VS Code setup</h2>
+<ol>
+  <li>Install extensions: <strong>Python</strong> (Microsoft) — it brings <strong>Pylance</strong> (autocomplete, type checking) — and <strong>Ruff</strong> (Astral).</li>
+  <li>Open the project folder (<code>code .</code> inside <code>M00</code>).</li>
+  <li>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> → <em>Python: Select Interpreter</em> → choose <code>./.venv/bin/python</code> (Windows: <code>.venv\Scripts\python.exe</code>).</li>
+  <li>Add these settings to <code>.vscode/settings.json</code>:</li>
+</ol>
+<pre data-label=".vscode/settings.json"><code class="language-json">{
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+  },
+  "python.analysis.typeCheckingMode": "standard"
+}</code></pre>
+<p>Now VS Code formats your code on save (like Prettier) and shows type errors while you type (like TypeScript).</p>
+
+<h2 id="repl">8. The REPL and your first real script</h2>
+<p>The <strong>REPL</strong> (Read–Eval–Print Loop) is an interactive shell, like typing <code>node</code> without a file. Use it to test small ideas.</p>
+<pre data-label="terminal"><code class="language-bash">uv run python</code></pre>
+<pre data-label="REPL session"><code class="language-python">&gt;&gt;&gt; 2 ** 10
+1024
+&gt;&gt;&gt; name = "Stanislav"
+&gt;&gt;&gt; f"Hello, {name}!"
+'Hello, Stanislav!'
+&gt;&gt;&gt; help(len)        # built-in docs
+&gt;&gt;&gt; exit()</code></pre>
+
+<p>Now a real script with a dependency. It calls the public GitHub API — a first taste of the backend work ahead.</p>
+<pre data-label="terminal"><code class="language-bash">uv add httpx</code></pre>
+<pre data-label="github_user.py"><code class="language-python">"""Print basic info about a GitHub user."""
+
+import sys
+
+import httpx
+
+
+def fetch_user(username: str) -&gt; dict:
+    response = httpx.get(f"https://api.github.com/users/{username}", timeout=10)
+    response.raise_for_status()  # raise an error for 4xx/5xx responses
+    return response.json()
+
+
+def main() -&gt; None:
+    username = sys.argv[1] if len(sys.argv) &gt; 1 else "torvalds"
+    user = fetch_user(username)
+    print(f"Name:         {user['name']}")
+    print(f"Public repos: {user['public_repos']}")
+    print(f"Followers:    {user['followers']}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<pre data-label="terminal"><code class="language-bash">uv run github_user.py
+uv run github_user.py gvanrossum</code></pre>
+
+<div class="callout bridge"><span class="title">JS → Python bridge: what is new in this script</span>
+<table>
+  <tr><th>Python</th><th>JavaScript / TypeScript equivalent</th></tr>
+  <tr><td>Indentation defines blocks</td><td><code>{ }</code> braces</td></tr>
+  <tr><td><code>def fetch_user(username: str) -&gt; dict:</code></td><td><code>function fetchUser(username: string): object</code></td></tr>
+  <tr><td><code>f"…{username}"</code></td><td><code>`…${username}`</code></td></tr>
+  <tr><td><code>user['name']</code> (dict access)</td><td><code>user.name</code> or <code>user['name']</code></td></tr>
+  <tr><td><code>sys.argv</code></td><td><code>process.argv</code> (but Python's starts at the script name, not at <code>node</code>)</td></tr>
+  <tr><td><code>if __name__ == "__main__":</code></td><td><code>if (require.main === module)</code> — run only when executed directly, not when imported</td></tr>
+  <tr><td><code>httpx.get(...)</code> is <strong>synchronous</strong> here</td><td>In Node, <code>fetch</code> is always async. In Python, sync and async are separate worlds (module M04).</td></tr>
+  <tr><td><code>snake_case</code> names</td><td><code>camelCase</code> names</td></tr>
+</table>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong>Installing with <code>pip install</code> globally</strong> → packages end up outside the project. Use <code>uv add</code>.</li>
+  <li><strong>Wrong interpreter in VS Code</strong> → red underlines on <code>import httpx</code> even though the code runs. Select <code>.venv</code> as the interpreter.</li>
+  <li><strong>Committing <code>.venv/</code></strong> → huge repository. Check <code>.gitignore</code>.</li>
+  <li><strong>Mixing tabs and spaces</strong> → <code>IndentationError</code>. Use 4 spaces (Ruff does it for you).</li>
+  <li><strong>Naming your file like a library</strong> (for example <code>httpx.py</code>) → your file "shadows" the real library and imports break.</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>interpreter</dt><dd>The program that reads and runs Python code line by line (<code>python</code>).</dd>
+  <dt>virtual environment</dt><dd>An isolated folder with its own installed packages for one project.</dd>
+  <dt>dependency</dt><dd>An external package your project needs to work.</dd>
+  <dt>lockfile</dt><dd>A file with the exact versions of all dependencies, so every install is identical.</dd>
+  <dt>REPL</dt><dd>Read–Eval–Print Loop: an interactive shell where you type code and see the result at once.</dd>
+  <dt>PATH</dt><dd>An environment variable: the list of folders where your terminal looks for commands.</dd>
+  <dt>to shadow</dt><dd>To hide something with a new thing of the same name (for example, a local file hiding a library).</dd>
+  <dt>type hint</dt><dd>An annotation like <code>username: str</code> that describes the expected type. Tools check it; Python does not enforce it at runtime.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Work inside <code>practice/M00/</code>. Commit your solutions — you will send them for review.</p>
+
+<div class="exercise"><h3>Exercise 1 — Environment report <span class="level easy">easy</span></h3>
+<p>Create <code>env_report.py</code> that prints: the Python version, the operating system, and the path to the running interpreter. Run it with <code>uv run</code> and check that the path points to <code>.venv</code>.</p>
+<details><summary>Hint</summary><p>Look at <code>sys.version</code>, <code>sys.executable</code> and <code>platform.system()</code>, <code>platform.release()</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Dependency detective <span class="level easy">easy</span></h3>
+<p>Add <code>rich</code> as a dependency and <code>ruff</code> as a dev dependency. Then answer in a short <code>NOTES.md</code>: Which section of <code>pyproject.toml</code> changed for each one? How many packages does <code>uv tree</code> show for <code>httpx</code>?</p>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Better GitHub client <span class="level medium">medium</span></h3>
+<p>Improve <code>github_user.py</code>:</p>
+<ul>
+  <li>If the user does not exist (HTTP 404), print <code>User 'xyz' not found</code> instead of a traceback, and exit with code 1.</li>
+  <li>Also print the account creation year and the 3 most recently updated public repositories (name + stars).</li>
+  <li>Use <code>rich</code> to print the result as a table.</li>
+</ul>
+<details><summary>Hint</summary><p>Wrap the call in <code>try / except httpx.HTTPStatusError as e:</code> and check <code>e.response.status_code</code>. For repos use <code>/users/{name}/repos?sort=updated&amp;per_page=3</code>. Exit with <code>sys.exit(1)</code>. For the table: <code>from rich.table import Table</code> and <code>from rich.console import Console</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — Clean code check <span class="level medium">medium</span></h3>
+<p>Run <code>uv run ruff check .</code> and <code>uv run ruff format .</code> on your project. Fix every warning. Then write one sentence in <code>NOTES.md</code>: what is the difference between <code>ruff check</code> and <code>ruff format</code>?</p>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. Which file is the Python equivalent of <code>package.json</code>?</summary><p><code>pyproject.toml</code>.</p></details>
+<details><summary>2. Should you commit <code>uv.lock</code>? And <code>.venv/</code>?</summary><p>Commit <code>uv.lock</code> (reproducible installs). Never commit <code>.venv/</code> — it is generated and machine-specific.</p></details>
+<details><summary>3. What problem do virtual environments solve?</summary><p>Version conflicts between projects. Each project gets its own isolated set of packages instead of one global set.</p></details>
+<details><summary>4. What does <code>if __name__ == "__main__":</code> do?</summary><p>The code inside runs only when the file is executed directly (<code>uv run file.py</code>), not when another module imports it.</p></details>
+<details><summary>5. What is the difference between <code>uv add pytest</code> and <code>uvx pytest</code>?</summary><p><code>uv add</code> adds pytest to the project's dependencies and installs it into <code>.venv</code>. <code>uvx</code> runs a tool in a temporary isolated environment without touching the project — like <code>npx</code>.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"How do you manage dependencies in a Python project?"</summary>
+<p>Example answer: "I use a <code>pyproject.toml</code> to declare dependencies and a lockfile for reproducible builds. My current tool is uv: it manages the Python version, the virtual environment and the lockfile in one place. In CI and Docker I install with <code>uv sync --frozen</code> so the build fails if the lockfile is out of date. I separate runtime and dev dependencies."</p></details>
+<details><summary>"Why use a virtual environment?"</summary>
+<p>Example answer: "To isolate each project's dependencies, avoid version conflicts, and avoid changing the system Python. It also makes the environment reproducible on other machines and in CI."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li><code>uv</code> = npm + nvm + npx for Python. <code>pyproject.toml</code> ≈ <code>package.json</code>, <code>uv.lock</code> ≈ lockfile, <code>.venv</code> ≈ <code>node_modules</code>.</li>
+  <li>One project = one virtual environment. Never install project libraries globally.</li>
+  <li><code>uv init</code> → <code>uv add</code> → <code>uv run</code> is your daily loop.</li>
+  <li>VS Code: select the <code>.venv</code> interpreter, use Pylance and Ruff, format on save.</li>
+  <li>Python uses indentation, <code>snake_case</code>, f-strings and optional type hints.</li>
+  <li>HTTP calls in Python can be synchronous — async is a separate topic (M04).</li>
+</ul>
+
+<nav class="lesson-nav">
+  <a class="prev" href="../index.html"><small>← Back</small>Lesson library</a>
+  <a class="next" href=""><small>Next →</small>M00-L02 Git &amp; GitHub workflow</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>

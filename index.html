@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Backend Path · Lesson Library</title>
+<style>
+:root{--bg:#fbfaf7;--surface:#fff;--text:#1d1d1f;--muted:#66666d;--border:#e6e3dc;--accent:#2f6fed;--accent-soft:#eaf1ff;--green:#1d8556;--green-soft:#e7f6ee;--amber:#a86400;--amber-soft:#fff4e0;--violet:#6d4ed8;--violet-soft:#f1edff}
+[data-theme="dark"]{--bg:#111214;--surface:#1a1b1e;--text:#e8e8ea;--muted:#a0a0a8;--border:#2c2d31;--accent:#7aa3ff;--accent-soft:#1c2740;--green:#4cc38a;--green-soft:#15261d;--amber:#f0b44c;--amber-soft:#2a2114;--violet:#a891ff;--violet-soft:#221d36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:2rem;margin:0 0 .2em;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 1.6em}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:24px}
+.bar{flex:1;min-width:200px;height:10px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0}
+.stat{font-size:.9rem;color:var(--muted)} .stat b{color:var(--text)}
+input[type=search]{font:inherit;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);min-width:220px}
+button{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+.module{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:14px 0;overflow:hidden}
+.module>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:baseline}
+.module>summary::-webkit-details-marker{display:none}
+.mid{font-weight:700;color:var(--accent);font-family:ui-monospace,Menlo,monospace}
+.mtitle{font-weight:650;flex:1}
+.mcount{font-size:.85rem;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0 8px 10px}
+li{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:8px}
+li:hover{background:var(--bg)}
+li .id{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--muted);width:68px;flex:none}
+li a{color:var(--text);text-decoration:none;flex:1} li a:hover{color:var(--accent)}
+li span.t{flex:1;color:var(--muted)}
+li.done a{color:var(--muted);text-decoration:line-through}
+.badge{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:99px;flex:none}
+.b-project{background:var(--violet-soft);color:var(--violet)}
+.b-checkpoint{background:var(--amber-soft);color:var(--amber)}
+.b-locked{background:var(--border);color:var(--muted)}
+.b-done{background:var(--green-soft);color:var(--green)}
+.b-ready{background:var(--accent-soft);color:var(--accent)}
+li.project{background:var(--violet-soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Python Backend Path</h1>
+  <p class="sub">Middle Python Backend + AI Engineering · my lesson library</p>
+  <div class="top">
+    <div class="stat"><b id="doneN">0</b> / <span id="totalN">0</span> done</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <input type="search" id="q" placeholder="Search lessons…">
+    <button id="themeBtn">☾ Theme</button>
+  </div>
+  <div id="course"></div>
+</main>
+<script>
+/* COURSE DATA — Claude updates `file` when a lesson is created. Keep one item per line. */
+const COURSE = [
+  { id: "M00", title: "Kickoff & Tooling", items: [
+    { id: "M00-L01", kind: "lesson", title: "Environment setup: Python, uv, VS Code, first script", file: "lessons/M00-L01-environment-setup.html" },
+    { id: "M00-L02", kind: "lesson", title: "Git & GitHub workflow for this course (branches, PRs, conventional commits)", file: null },
+    { id: "M00-L03", kind: "lesson", title: "Working with an AI coding agent: Claude Code, CLAUDE.md, specs, review discipline", file: null },
+  ]},
+  { id: "M01", title: "Python Core for JS Developers", items: [
+    { id: "M01-L01", kind: "lesson", title: "Syntax, variables and the Python mental model (vs JavaScript)", file: null },
+    { id: "M01-L02", kind: "lesson", title: "Strings, f-strings, numbers, booleans, None", file: null },
+    { id: "M01-L03", kind: "lesson", title: "Collections: list, tuple, set, dict", file: null },
+    { id: "M01-L04", kind: "lesson", title: "Control flow, loops, comprehensions, match statement", file: null },
+    { id: "M01-L05", kind: "lesson", title: "Functions: parameters, *args/**kwargs, defaults pitfalls, lambdas", file: null },
+    { id: "M01-L06", kind: "lesson", title: "Scope, closures, mutability and references", file: null },
+    { id: "M01-L07", kind: "lesson", title: "Errors and exceptions", file: null },
+    { id: "M01-L08", kind: "lesson", title: "Modules, packages, imports, project layout", file: null },
+    { id: "C1", kind: "checkpoint", title: "CLI tool: expense tracker with JSON storage", file: null },
+  ]},
+  { id: "M02", title: "Pythonic & Advanced Python", items: [
+    { id: "M02-L01", kind: "lesson", title: "OOP: classes, instances, properties", file: null },
+    { id: "M02-L02", kind: "lesson", title: "Inheritance, composition, ABCs and Protocols", file: null },
+    { id: "M02-L03", kind: "lesson", title: "The data model: dunder methods", file: null },
+    { id: "M02-L04", kind: "lesson", title: "dataclasses and enums", file: null },
+    { id: "M02-L05", kind: "lesson", title: "Iterators and generators", file: null },
+    { id: "M02-L06", kind: "lesson", title: "Decorators", file: null },
+    { id: "M02-L07", kind: "lesson", title: "Context managers", file: null },
+    { id: "M02-L08", kind: "lesson", title: "Type hints in depth: generics, TypedDict, Literal, mypy", file: null },
+    { id: "M02-L09", kind: "lesson", title: "Pydantic v2: validation and serialization", file: null },
+  ]},
+  { id: "M03", title: "Professional Tooling", items: [
+    { id: "M03-L01", kind: "lesson", title: "pytest: tests, fixtures, assertions", file: null },
+    { id: "M03-L02", kind: "lesson", title: "Mocking, parametrization, coverage, TDD", file: null },
+    { id: "M03-L03", kind: "lesson", title: "Code quality: Ruff, mypy, pre-commit", file: null },
+    { id: "M03-L04", kind: "lesson", title: "Logging and debugging", file: null },
+    { id: "M03-L05", kind: "lesson", title: "Files, pathlib, JSON/CSV, settings with pydantic-settings", file: null },
+    { id: "C2", kind: "checkpoint", title: "Refactor C1: typed, tested (90%+ coverage), linted, logged", file: null },
+  ]},
+  { id: "M04", title: "Concurrency", items: [
+    { id: "M04-L01", kind: "lesson", title: "Processes, threads, the GIL (and free-threaded Python)", file: null },
+    { id: "M04-L02", kind: "lesson", title: "concurrent.futures and multiprocessing", file: null },
+    { id: "M04-L03", kind: "lesson", title: "asyncio fundamentals: event loop (compared with Node.js)", file: null },
+    { id: "M04-L04", kind: "lesson", title: "asyncio in practice: TaskGroup, timeouts, semaphores, async httpx", file: null },
+  ]},
+  { id: "M05", title: "Web, HTTP & Docker Basics", items: [
+    { id: "M05-L01", kind: "lesson", title: "HTTP deep dive: methods, status codes, headers, caching, CORS", file: null },
+    { id: "M05-L02", kind: "lesson", title: "REST API design: resources, pagination, versioning, idempotency, error format (RFC 9457)", file: null },
+    { id: "M05-L03", kind: "lesson", title: "Other API styles: WebSockets, SSE, GraphQL, gRPC (overview)", file: null },
+    { id: "M05-L04", kind: "lesson", title: "Docker essentials for developers", file: null },
+  ]},
+  { id: "M06", title: "Databases", items: [
+    { id: "M06-L01", kind: "lesson", title: "Relational modeling and normalization; PostgreSQL in Docker", file: null },
+    { id: "M06-L02", kind: "lesson", title: "SQL I: CRUD, joins, aggregations", file: null },
+    { id: "M06-L03", kind: "lesson", title: "SQL II: subqueries, CTEs, window functions", file: null },
+    { id: "M06-L04", kind: "lesson", title: "Indexes, EXPLAIN ANALYZE, query performance", file: null },
+    { id: "M06-L05", kind: "lesson", title: "Transactions, isolation levels, locking", file: null },
+    { id: "M06-L06", kind: "lesson", title: "SQLAlchemy 2.0 ORM (sync and async)", file: null },
+    { id: "M06-L07", kind: "lesson", title: "Alembic migrations", file: null },
+    { id: "M06-L08", kind: "lesson", title: "Redis: caching, TTL, rate limiting, pub/sub", file: null },
+  ]},
+  { id: "M07", title: "FastAPI", items: [
+    { id: "M07-L01", kind: "lesson", title: "First API: routing, path/query params, OpenAPI docs", file: null },
+    { id: "M07-L02", kind: "lesson", title: "Request and response models with Pydantic", file: null },
+    { id: "M07-L03", kind: "lesson", title: "Dependency injection", file: null },
+    { id: "M07-L04", kind: "lesson", title: "Project structure and app settings", file: null },
+    { id: "M07-L05", kind: "lesson", title: "Database integration: async sessions, repository layer", file: null },
+    { id: "M07-L06", kind: "lesson", title: "Error handling, validation, middleware", file: null },
+    { id: "M07-L07", kind: "lesson", title: "Auth I: password hashing, JWT, OAuth2 password flow", file: null },
+    { id: "M07-L08", kind: "lesson", title: "Auth II: roles and permissions, refresh tokens", file: null },
+    { id: "M07-L09", kind: "lesson", title: "Testing FastAPI apps: httpx client, test database, factories", file: null },
+    { id: "M07-L10", kind: "lesson", title: "Background tasks, streaming responses, WebSockets", file: null },
+  ]},
+  { id: "M08", title: "AI Engineering I: LLM APIs", items: [
+    { id: "M08-L01", kind: "lesson", title: "How LLMs work (developer view): tokens, context window, cost, limits", file: null },
+    { id: "M08-L02", kind: "lesson", title: "Calling LLM APIs from Python: Anthropic SDK, streaming, structured output", file: null },
+    { id: "M08-L03", kind: "lesson", title: "Prompt engineering for developers; testing LLM features", file: null },
+    { id: "P1", kind: "project", title: "AI-powered Knowledge API (\"NoteMind\")", file: null },
+  ]},
+  { id: "M09", title: "Architecture & Design", items: [
+    { id: "M09-L01", kind: "lesson", title: "SOLID in Python", file: null },
+    { id: "M09-L02", kind: "lesson", title: "Design patterns that matter in backend work", file: null },
+    { id: "M09-L03", kind: "lesson", title: "Layered, Clean and Hexagonal architecture", file: null },
+    { id: "M09-L04", kind: "lesson", title: "Domain modeling (DDD-lite)", file: null },
+    { id: "M09-L05", kind: "lesson", title: "Monolith, modular monolith, microservices", file: null },
+  ]},
+  { id: "M10", title: "Async Processing & Messaging", items: [
+    { id: "M10-L01", kind: "lesson", title: "Task queues: Celery with Redis", file: null },
+    { id: "M10-L02", kind: "lesson", title: "Message brokers: RabbitMQ", file: null },
+    { id: "M10-L03", kind: "lesson", title: "Kafka basics and event-driven architecture", file: null },
+    { id: "M10-L04", kind: "lesson", title: "Reliability: retries, idempotency, outbox pattern", file: null },
+  ]},
+  { id: "M11", title: "DevOps & Production", items: [
+    { id: "M11-L01", kind: "lesson", title: "Docker in depth: multi-stage builds, Compose for dev", file: null },
+    { id: "M11-L02", kind: "lesson", title: "CI/CD with GitHub Actions", file: null },
+    { id: "M11-L03", kind: "lesson", title: "Configuration, secrets, 12-factor apps", file: null },
+    { id: "M11-L04", kind: "lesson", title: "Deployment: VPS/cloud, Nginx, Uvicorn/Gunicorn", file: null },
+    { id: "M11-L05", kind: "lesson", title: "Observability: structured logs, metrics, tracing (OpenTelemetry), Sentry", file: null },
+    { id: "M11-L06", kind: "lesson", title: "Kubernetes concepts (overview)", file: null },
+  ]},
+  { id: "M12", title: "Security & Performance", items: [
+    { id: "M12-L01", kind: "lesson", title: "OWASP API Security Top 10", file: null },
+    { id: "M12-L02", kind: "lesson", title: "Profiling and optimization", file: null },
+    { id: "M12-L03", kind: "lesson", title: "Caching strategies", file: null },
+    { id: "M12-L04", kind: "lesson", title: "Load testing with Locust", file: null },
+  ]},
+  { id: "M13", title: "Django & DRF (market essentials)", items: [
+    { id: "M13-L01", kind: "lesson", title: "Django fundamentals: project, apps, ORM, admin", file: null },
+    { id: "M13-L02", kind: "lesson", title: "Django REST Framework: serializers, viewsets, permissions", file: null },
+    { id: "M13-L03", kind: "lesson", title: "Django in production; FastAPI vs Django — when to choose what", file: null },
+  ]},
+  { id: "M14", title: "AI Engineering II: RAG & Evals", items: [
+    { id: "M14-L01", kind: "lesson", title: "Embeddings and semantic search", file: null },
+    { id: "M14-L02", kind: "lesson", title: "Vector databases: pgvector, Qdrant", file: null },
+    { id: "M14-L03", kind: "lesson", title: "RAG pipeline: chunking, retrieval, reranking, citations", file: null },
+    { id: "M14-L04", kind: "lesson", title: "Evaluating LLM applications (evals)", file: null },
+    { id: "M14-L05", kind: "lesson", title: "Tool use / function calling", file: null },
+    { id: "M14-L06", kind: "lesson", title: "Guardrails, cost, latency, prompt caching", file: null },
+    { id: "P2", kind: "project", title: "RAG Document Assistant (\"DocuChat\")", file: null },
+  ]},
+  { id: "M15", title: "AI Engineering III: Agents & MCP", items: [
+    { id: "M15-L01", kind: "lesson", title: "The agent loop and agent architectures", file: null },
+    { id: "M15-L02", kind: "lesson", title: "Building an agent from scratch (no framework)", file: null },
+    { id: "M15-L03", kind: "lesson", title: "Agent frameworks: Claude Agent SDK, LangGraph (overview)", file: null },
+    { id: "M15-L04", kind: "lesson", title: "MCP: building an MCP server in Python", file: null },
+    { id: "M15-L05", kind: "lesson", title: "Multi-agent systems, memory, human-in-the-loop, agent observability", file: null },
+    { id: "P3", kind: "project", title: "AI Agent Service (\"JobHunter Agent\")", file: null },
+  ]},
+  { id: "M16", title: "Machine Learning Foundations", items: [
+    { id: "M16-L01", kind: "lesson", title: "NumPy and vectorized thinking", file: null },
+    { id: "M16-L02", kind: "lesson", title: "Practical math for ML: vectors, matrices, derivatives", file: null },
+    { id: "M16-L03", kind: "lesson", title: "Linear and logistic regression from scratch; gradient descent", file: null },
+    { id: "M16-L04", kind: "lesson", title: "A neural network from scratch: forward pass and backpropagation", file: null },
+    { id: "M16-L05", kind: "lesson", title: "Training: loss, overfitting, regularization, metrics", file: null },
+  ]},
+  { id: "M17", title: "Deep Learning with PyTorch", items: [
+    { id: "M17-L01", kind: "lesson", title: "Tensors and autograd", file: null },
+    { id: "M17-L02", kind: "lesson", title: "nn.Module, training loop, DataLoader", file: null },
+    { id: "M17-L03", kind: "lesson", title: "Convolutional neural networks", file: null },
+    { id: "M17-L04", kind: "lesson", title: "Saving, exporting (ONNX) and serving models with FastAPI", file: null },
+    { id: "P4", kind: "project", title: "Own Neural Network (\"Cyrillic Handwriting Recognizer\")", file: null },
+  ]},
+  { id: "M18", title: "Building Your Own LLM", items: [
+    { id: "M18-L01", kind: "lesson", title: "Tokenization: BPE from scratch", file: null },
+    { id: "M18-L02", kind: "lesson", title: "Embeddings and positional encoding", file: null },
+    { id: "M18-L03", kind: "lesson", title: "Attention and self-attention from scratch", file: null },
+    { id: "M18-L04", kind: "lesson", title: "The Transformer block and GPT architecture", file: null },
+    { id: "M18-L05", kind: "lesson", title: "Pretraining a small GPT: data, training loop, sampling", file: null },
+    { id: "M18-L06", kind: "lesson", title: "Fine-tuning open models: LoRA/QLoRA, quantization, serving (Ollama / llama.cpp / vLLM)", file: null },
+    { id: "P5", kind: "project", title: "Own LLM (\"mini-GPT\")", file: null },
+  ]},
+  { id: "M19", title: "Career: System Design & Interviews", items: [
+    { id: "M19-L01", kind: "lesson", title: "System design fundamentals: scalability, CAP, load balancing, sharding", file: null },
+    { id: "M19-L02", kind: "lesson", title: "Design practice: URL shortener and rate limiter", file: null },
+    { id: "M19-L03", kind: "lesson", title: "Design practice: chat and notification system", file: null },
+    { id: "M19-L04", kind: "lesson", title: "Python & backend interview questions (technical English)", file: null },
+    { id: "M19-L05", kind: "lesson", title: "Portfolio, GitHub profile, CV and English mock interviews", file: null },
+  ]},
+];
+
+(function(){
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  const root=document.documentElement;
+  let theme=get('pbp-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  root.setAttribute('data-theme',theme);
+  document.getElementById('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';root.setAttribute('data-theme',theme);set('pbp-theme',theme)};
+
+  const box=document.getElementById('course');
+  let total=0, done=0, openedCurrent=false;
+  COURSE.forEach(m=>{
+    const d=document.createElement('details'); d.className='module';
+    const mDone=m.items.filter(it=>get('pbp-done:'+it.id)==='1').length;
+    d.innerHTML=`<summary><span class="mid">${m.id}</span><span class="mtitle">${m.title}</span><span class="mcount">${mDone}/${m.items.length}</span></summary><ul></ul>`;
+    const ul=d.querySelector('ul');
+    m.items.forEach(it=>{
+      total++; const isDone=get('pbp-done:'+it.id)==='1'; if(isDone) done++;
+      const li=document.createElement('li'); li.dataset.search=(it.id+' '+it.title).toLowerCase();
+      if(it.kind==='project') li.classList.add('project'); if(isDone) li.classList.add('done');
+      const title=it.file?`<a href="${it.file}">${it.title}</a>`:`<span class="t">${it.title}</span>`;
+      let badge=isDone?'<span class="badge b-done">done</span>':it.file?'<span class="badge b-ready">ready</span>':'<span class="badge b-locked">not yet</span>';
+      if(it.kind!=='lesson') badge=`<span class="badge b-${it.kind}">${it.kind}</span>`+badge;
+      li.innerHTML=`<span class="id">${it.id}</span>${title}${badge}`;
+      ul.appendChild(li);
+      if(!openedCurrent && it.file && !isDone){d.open=true;openedCurrent=true}
+    });
+    box.appendChild(d);
+  });
+  document.getElementById('doneN').textContent=done;
+  document.getElementById('totalN').textContent=total;
+  document.getElementById('barFill').style.width=(total?done/total*100:0)+'%';
+  document.getElementById('q').oninput=e=>{
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.module').forEach(d=>{
+      let any=false; d.querySelectorAll('li').forEach(li=>{const ok=!q||li.dataset.search.includes(q); li.style.display=ok?'':'none'; any=any||ok});
+      d.style.display=any?'':'none'; if(q) d.open=any;
+    });
+  };
+})();
+</script>
+</body>
+</html>
