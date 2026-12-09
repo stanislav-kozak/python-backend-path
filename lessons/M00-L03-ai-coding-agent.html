@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M00-L03 · Working with an AI coding agent</title>
+<meta name="lesson-id" content="M00-L03">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">Module 00 · Kickoff &amp; Tooling · Lesson M00-L03</div>
+  <h1>Working with an AI coding agent: Claude Code, CLAUDE.md, specs, review discipline</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>40 min</b></span>
+    <span class="chip">Type: <b>Lesson</b></span>
+    <span class="chip">Requires: <b>M00-L01, M00-L02</b></span>
+  </div>
+  <p class="lead">All five portfolio projects are built together with an AI coding agent. This lesson teaches you to <em>lead</em> the agent — give it context, a spec and small tasks — and to review its work so strictly that you can explain every line you commit.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Explain how a coding agent works: the <strong>agent loop</strong> of reading, acting and checking.</li>
+    <li>Give the agent project context with <code>CLAUDE.md</code>.</li>
+    <li>Write a short <strong>spec</strong> and split it into small tasks.</li>
+    <li>Use the course workflow: spec → task → agent implements → you review → tests → commit.</li>
+    <li>Review AI-written code with a checklist and catch its typical mistakes.</li>
+  </ul>
+</div>
+
+<div class="callout recall"><span class="title">Quick recall (from previous lessons)</span>
+  <ol>
+    <li>What does <code>uv run</code> do the first time you run it in a new project?</li>
+    <li>Write a Conventional Commit message for "added tests for the 404 case".</li>
+    <li>In GitHub Flow, where do you commit your work — on <code>main</code> or somewhere else?</li>
+  </ol>
+  <details><summary>Answers</summary>
+    <ol>
+      <li>It creates the <code>.venv/</code> virtual environment, installs the dependencies, and then runs the command inside that environment.</li>
+      <li><code>test(github-client): cover unknown user 404</code></li>
+      <li>On a short-lived branch (for example <code>feat/…</code>). It goes into <code>main</code> only through a pull request.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="callout warn"><span class="title">Note</span>
+<p>You skipped ahead: M00-L02 is not done yet. This lesson uses branches and Conventional Commits from M00-L02. If something about Git here is unclear, go back to it first.</p>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#what">What a coding agent is</a></li>
+    <li><a href="#basics">Claude Code basics</a></li>
+    <li><a href="#context">CLAUDE.md: the agent's onboarding doc</a></li>
+    <li><a href="#spec">Specs and small tasks</a></li>
+    <li><a href="#workflow">The course workflow</a></li>
+    <li><a href="#review">Review discipline</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<h2 id="what">1. What a coding agent is</h2>
+<p>A chat assistant answers a question and stops. A <strong>coding agent</strong> is an LLM (large language model) that can use <strong>tools</strong>: read files, search the code, edit files, run commands like <code>uv run pytest</code>. It works in a loop until the task is done:</p>
+<pre data-label="the agent loop"><code class="language-plaintext">  your task
+     │
+     ▼
+┌─► think: what do I need to do next?
+│        │
+│        ▼
+│   act: read a file / edit a file / run a command   (tool call)
+│        │
+│        ▼
+└── observe: what was the result? (file content, test output, error)
+         │
+         ▼  (when done)
+   report back to you</code></pre>
+<p>You will build this loop yourself in M15-L02. For now, three things matter:</p>
+<ul>
+  <li><strong>The agent only knows what is in its context</strong> — the text it has seen in this session: your messages, files it read, command output. It does not remember your project between sessions unless you write things down (that is what <code>CLAUDE.md</code> is for).</li>
+  <li><strong>It is fast and confident, but not always right.</strong> It can use a function that does not exist, misread a requirement, or "fix" a failing test by changing the test.</li>
+  <li><strong>You are responsible for every line you commit.</strong> "The AI wrote it" is not an excuse in a code review or in an interview.</li>
+</ul>
+
+<h2 id="basics">2. Claude Code basics</h2>
+<p>You are already using Claude Code in this course — it creates these lessons. Here is what you need to drive it yourself in a project.</p>
+<pre data-label="terminal (Windows PowerShell)"><code class="language-powershell">irm https://claude.ai/install.ps1 | iex   # install (macOS/Linux: curl -fsSL https://claude.ai/install.sh | bash)
+cd D:\Projects\Python\my-project
+claude                                     # start a session in this folder</code></pre>
+<p>The agent works inside the folder where you start it. Always start it in the project root.</p>
+
+<h3>Things you will use every day</h3>
+<table>
+  <tr><th>What</th><th>How</th><th>Why</th></tr>
+  <tr><td>Create a starter <code>CLAUDE.md</code></td><td><code>/init</code></td><td>The agent scans the repo and writes a first version. You then edit it.</td></tr>
+  <tr><td>Plan before editing</td><td><kbd>Shift</kbd>+<kbd>Tab</kbd> until "plan mode"</td><td>The agent only reads and proposes a plan; it changes no files until you approve.</td></tr>
+  <tr><td>Point at a file</td><td><code>@src/app/main.py</code> in your message</td><td>Puts that file into context — more precise than "the main file".</td></tr>
+  <tr><td>Stop the agent</td><td><kbd>Esc</kbd></td><td>Interrupt when it goes in the wrong direction. Do it early.</td></tr>
+  <tr><td>Start fresh</td><td><code>/clear</code></td><td>Clears the conversation. Use it between unrelated tasks.</td></tr>
+  <tr><td>Shrink a long session</td><td><code>/compact</code></td><td>Replaces old messages with a summary so the context does not fill up.</td></tr>
+  <tr><td>Control what it may do</td><td><code>/permissions</code></td><td>Allow safe commands (<code>uv run pytest</code>) and keep risky ones behind a prompt.</td></tr>
+</table>
+
+<div class="callout note"><span class="title">Permissions: read before you click "yes"</span>
+<p>By default the agent asks before it edits files or runs commands. Read each request. Approving <code>uv run pytest</code> is fine. A command that deletes files, pushes to GitHub, or reads <code>.env</code> deserves a second look.</p>
+</div>
+
+<h2 id="context">3. CLAUDE.md: the agent's onboarding doc</h2>
+<p><code>CLAUDE.md</code> is a Markdown file in the project root. Claude Code reads it at the start of every session. Think of it as the onboarding document you would give a new teammate on day one — short, specific, and true.</p>
+<pre data-label="CLAUDE.md (example for P1)"><code class="language-markdown"># NoteMind — Claude Code instructions
+
+## Stack
+Python 3.13, FastAPI, SQLAlchemy 2.0 (async), PostgreSQL, Redis, pytest, uv.
+
+## Commands
+- Install: `uv sync`
+- Run: `uv run fastapi dev src/notemind/main.py`
+- Test: `uv run pytest`
+- Lint/format: `uv run ruff check . --fix && uv run ruff format .`
+- Types: `uv run mypy src`
+
+## Layout
+- `src/notemind/api/` — routers only, no business logic
+- `src/notemind/services/` — business logic
+- `src/notemind/repositories/` — database access
+- `tests/` — mirrors `src/`
+
+## Rules
+- Type hints on every function. No `Any` without a comment.
+- Every new endpoint needs tests (happy path + one error case).
+- Do not add dependencies without asking.
+- Never edit migrations that are already committed; create a new one.
+- Never read or print `.env`.</code></pre>
+<table>
+  <tr><th>Put in CLAUDE.md</th><th>Leave out</th></tr>
+  <tr><td>Exact commands to install, run, test, lint</td><td>Things the agent can see in the code anyway</td></tr>
+  <tr><td>Architecture rules ("routers have no business logic")</td><td>Long tutorials or general Python advice</td></tr>
+  <tr><td>Project conventions it would not guess</td><td>Secrets, passwords, API keys</td></tr>
+  <tr><td>Things it got wrong before ("use <code>httpx</code>, not <code>requests</code>")</td><td>Outdated rules — a wrong <code>CLAUDE.md</code> is worse than none</td></tr>
+</table>
+<p>Look at the <code>CLAUDE.md</code> in this course repo: it imports other files with <code>@PROJECT_INSTRUCTIONS.md</code>. That is how you split a big context into topics. Commit <code>CLAUDE.md</code> — it is part of the project, like a README.</p>
+
+<h2 id="spec">4. Specs and small tasks</h2>
+<p>The most common mistake is a vague prompt: <em>"Build a notes API with auth."</em> The agent will make hundreds of decisions for you — and you will not agree with half of them. Instead, <strong>you</strong> make the decisions in a short <strong>spec</strong> (specification), then give the agent one small task at a time.</p>
+
+<h3>A spec is short</h3>
+<pre data-label="specs/word-stats.md"><code class="language-markdown"># Spec: word-stats CLI
+
+## Goal
+Show the most common words in a text file.
+
+## Usage
+uv run word_stats.py FILE [--top N]     (default N = 5)
+
+## Behavior
+- Words are case-insensitive: "Hello" and "hello" are the same word.
+- Punctuation is not part of a word: "hello," → "hello".
+- Output: one line per word: `<word> <count>`, most common first.
+  Ties: alphabetical order.
+- File not found → print "File not found: FILE" to stderr, exit code 1.
+- N must be ≥ 1, otherwise exit code 2 with a clear message.
+
+## Out of scope
+Multiple files, stop words, non-UTF-8 files.
+
+## Acceptance criteria
+- pytest tests cover: counting, case, punctuation, ties, missing file, bad N.
+- ruff check passes, every function has type hints.</code></pre>
+<p>Notice the <strong>"Out of scope"</strong> section. Agents like to add extra features; this line stops them.</p>
+
+<h3>Split it into tasks</h3>
+<p>A good task is small enough that you can review the diff in <strong>5–10 minutes</strong> and it has a clear "done" check.</p>
+<pre data-label="specs/word-stats-tasks.md"><code class="language-markdown">1. Pure function `count_words(text: str) -> dict[str, int]` + tests (case, punctuation).
+2. Pure function `top_words(counts, n) -> list[tuple[str, int]]` + tests (order, ties).
+3. CLI: read the file, parse --top, print results; errors + exit codes + tests.</code></pre>
+
+<h3>A good task prompt</h3>
+<pre data-label="prompt to the agent"><code class="language-plaintext">Read @specs/word-stats.md. Do task 1 only.
+
+- Put the code in word_stats.py, tests in test_word_stats.py.
+- Write the tests first, run them, see them fail, then implement.
+- Do not start task 2. Do not add dependencies except pytest (dev).
+- When done, run `uv run pytest` and `uv run ruff check .` and show me the output.</code></pre>
+<p>It names the spec, the scope, the files, the limits, and how to prove it works.</p>
+
+<h2 id="workflow">5. The course workflow</h2>
+<p>This is the workflow for P1–P5. It is close to how strong teams use agents in real jobs.</p>
+<pre data-label="workflow"><code class="language-plaintext">1. YOU      write the spec                         (specs/*.md, committed)
+2. YOU+AI   split it into small tasks               (agent can suggest, you decide)
+3. YOU      git switch -c feat/&lt;task&gt;
+4. AI       implements ONE task + tests             (plan mode first for bigger tasks)
+5. YOU      review the diff: git diff               (checklist below)
+6. YOU      run the tests yourself: uv run pytest
+7. YOU      can explain every line?  no → ask / fix / reject
+8. YOU      commit (Conventional Commit) → PR → merge
+9.          next task  (/clear first if it is unrelated)</code></pre>
+<div class="callout bridge"><span class="title">JS → Python bridge</span>
+<p>Nothing about this workflow is Python-specific — it is the same with a NestJS project. But <strong>while you learn Python</strong>, the agent writes code faster than you can read it. That is exactly why step 7 is a hard rule: if you cannot explain a line, you have found something to learn. Ask the agent <em>"Explain line 14 and why you chose this over X"</em> — it is a great tutor when you ask it to be one.</p>
+</div>
+
+<h2 id="review">6. Review discipline</h2>
+<h3>The checklist</h3>
+<ol>
+  <li><strong>Scope</strong>: did it change only what the task asked? Any surprise files in <code>git status</code>?</li>
+  <li><strong>Correctness</strong>: does the code match the spec, including edge cases and error cases?</li>
+  <li><strong>Tests</strong>: do the tests check real behavior? Did it change or delete an existing test to make it pass?</li>
+  <li><strong>APIs</strong>: does every function and library call really exist? Hover it in VS Code, or check the docs.</li>
+  <li><strong>Dependencies</strong>: any new package in <code>pyproject.toml</code>? Was it needed?</li>
+  <li><strong>Simplicity</strong>: is there extra abstraction, config or "future-proofing" nobody asked for?</li>
+  <li><strong>Security</strong>: secrets, user input in SQL or shell commands, logging of private data.</li>
+  <li><strong>Understanding</strong>: can you explain every line? If not, you are not done.</li>
+</ol>
+
+<h3>Practice: review this agent output</h3>
+<p>You asked for task 1 and task 2. The agent returned this, and it says "all tests pass". Run it yourself:</p>
+<pre data-label="word_stats.py"><code class="language-python">"""Word statistics (agent's first version)."""
+
+
+def count_words(text: str) -&gt; dict[str, int]:
+    counts: dict[str, int] = {}
+    for word in text.split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+
+def top_words(counts: dict[str, int], n: int = 5) -&gt; list[tuple[str, int]]:
+    return sorted(counts.items(), key=lambda item: item[1], reverse=True)[:n]
+
+
+if __name__ == "__main__":
+    sample = "Hello world, hello Python. Python is fun!"
+    print(top_words(count_words(sample)))</code></pre>
+<pre data-label="test_word_stats.py"><code class="language-python">from word_stats import count_words, top_words
+
+
+def test_count_words() -&gt; None:
+    assert count_words("a b a") == {"a": 2, "b": 1}
+
+
+def test_top_words() -&gt; None:
+    assert top_words({"a": 2, "b": 1}, 1) == [("a", 2)]</code></pre>
+<pre data-label="terminal"><code class="language-bash">uv add --dev pytest
+uv run word_stats.py
+uv run pytest</code></pre>
+<p>The tests are green. Compare the output with the spec in section 4 before you open the answer.</p>
+<details><summary>What a reviewer should find</summary>
+<ul>
+  <li><strong>Case is not handled</strong>: <code>"Hello"</code> and <code>"hello"</code> are counted as different words. The spec says case-insensitive.</li>
+  <li><strong>Punctuation is not handled</strong>: <code>"world,"</code> and <code>"Python."</code> are counted as words with the punctuation inside.</li>
+  <li><strong>Ties are not sorted alphabetically</strong>: the order of equal counts just follows the input order.</li>
+  <li><strong>The tests are too weak</strong>: they only check the easy case, so they pass while the code breaks the spec. Green tests prove nothing if they test the wrong things. This is the most important lesson here.</li>
+  <li><strong>No check for <code>n</code></strong>: <code>top_words(counts, 0)</code> silently returns <code>[]</code>. The spec says N must be at least 1 (the CLI in task 3 must reject it).</li>
+</ul>
+<p>Your review comment to the agent should be specific: <em>"count_words breaks the spec: case and punctuation (see Behavior). top_words: ties must be alphabetical. Add a failing test for each case first, then fix."</em> Fixing this code is Exercise 3.</p>
+</details>
+
+<h3>Typical agent mistakes</h3>
+<table>
+  <tr><th>Mistake</th><th>How to catch it</th></tr>
+  <tr><td>Invents a function or a library option that does not exist</td><td>Run the code; hover the name in VS Code; check the docs.</td></tr>
+  <tr><td>Changes a test so it passes, instead of fixing the code</td><td>Always look at the diff of the test files. Tell it in CLAUDE.md: "Never weaken a test."</td></tr>
+  <tr><td>Does more than asked (extra features, refactors)</td><td>"Out of scope" in the spec; check <code>git status</code> for surprise files.</td></tr>
+  <tr><td>Uses an old API (Pydantic v1, SQLAlchemy 1.x style)</td><td>Name the versions in CLAUDE.md; you will learn the modern APIs in this course.</td></tr>
+  <tr><td>Says "done" without running anything</td><td>Ask it to show the real command output. Then run it yourself.</td></tr>
+  <tr><td>Goes around in circles on a bug</td><td>Press <kbd>Esc</kbd>, <code>/clear</code>, and give a better, smaller task with what you learned.</td></tr>
+</table>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong>Vague, huge prompts</strong> ("build the whole API") → huge diffs you cannot review. One small task at a time.</li>
+  <li><strong>Committing code you cannot explain</strong> → in an interview, someone will ask about it. Ask the agent to explain, or rewrite it yourself.</li>
+  <li><strong>Trusting "all tests pass"</strong> → run the tests yourself and read the tests too.</li>
+  <li><strong>No CLAUDE.md</strong> → you repeat the same instructions every session, and the agent still forgets.</li>
+  <li><strong>One endless session for everything</strong> → the context fills with old, unrelated details and quality drops. <code>/clear</code> between tasks.</li>
+  <li><strong>Letting the agent work on <code>main</code></strong> → no easy way back. Branch first; then a bad result is just <code>git switch main</code> + delete the branch.</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>coding agent</dt><dd>An LLM that can use tools (read, edit, run commands) in a loop to finish a programming task.</dd>
+  <dt>tool call</dt><dd>One action the agent asks to do, like "read this file" or "run this command".</dd>
+  <dt>context</dt><dd>All the text the model can see right now: instructions, messages, file contents, command output.</dd>
+  <dt>context window</dt><dd>The maximum amount of context a model can hold at once.</dd>
+  <dt>spec (specification)</dt><dd>A short document that says what to build, how it should behave, and what is out of scope.</dd>
+  <dt>acceptance criteria</dt><dd>Checks that must be true before the work counts as done.</dd>
+  <dt>plan mode</dt><dd>A Claude Code mode where the agent only reads and proposes a plan, without changing files.</dd>
+  <dt>hallucination</dt><dd>When a model confidently produces something false, for example a function that does not exist.</dd>
+  <dt>scope creep</dt><dd>When work grows beyond what was asked.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Work in <code>practice/M00/</code> on a branch, for example <code>practice/M00-L03</code>.</p>
+
+<div class="exercise"><h3>Exercise 1 — Read the course CLAUDE.md <span class="level easy">easy</span></h3>
+<p>Open <code>CLAUDE.md</code> and <code>PROJECT_INSTRUCTIONS.md</code> in the root of this course repo. In <code>practice/M00/NOTES.md</code>, answer: Which three rules stop the agent from doing your work for you? Which rule would you add, and why?</p>
+<details><summary>Hint</summary><p>Search for the words "solution", "Never" and "Do not".</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Write a CLAUDE.md for practice/M00 <span class="level easy">easy</span></h3>
+<p>Write <code>practice/M00/CLAUDE.md</code> (max 25 lines): the stack, the exact commands to run, test and lint, and at least 4 rules. Include "never weaken a test". Every command in it must really work — try each one.</p>
+<details><summary>Hint</summary><p>Use the P1 example from section 3 as a model, but keep only what is true for <em>this</em> folder. Your project uses a <code>src/m00</code> package layout — say so.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Review and fix the agent <span class="level medium">medium</span></h3>
+<p>Save <code>word_stats.py</code>, <code>test_word_stats.py</code> and <code>specs/word-stats.md</code> from this lesson into <code>practice/M00/</code>. Commit them as they are. Then, <strong>without the agent</strong>, add failing tests for every problem in the review, and fix the code until they pass. Commit the tests and the fix separately.</p>
+<details><summary>Hint</summary><p>For punctuation, look at <code>str.strip()</code> with a string of characters (<code>import string</code>, then <code>string.punctuation</code>). For ties, a sort key can be a tuple: sort by count descending, then word ascending — <code>key=lambda item: (-item[1], item[0])</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — Lead the agent through task 3 <span class="level hard">hard</span></h3>
+<p>Now use Claude Code for task 3 (the CLI) from the spec. Start <code>claude</code> in <code>practice/M00/</code>, use plan mode first, give one precise task prompt, and review the result with the checklist. In <code>NOTES.md</code>, write: your prompt, what you had to correct, and one line of the agent's code you did not understand at first — and what it does.</p>
+<details><summary>Hint</summary><p>The CLI needs <code>argparse</code> or <code>sys.argv</code>, reading a file, and exit codes. Ask in the prompt: "Use only the standard library. Print errors to stderr." Ask the agent to explain any line you do not know — that is part of the exercise.</p></details>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. What is the difference between a chat assistant and a coding agent?</summary><p>A coding agent can use tools — read and edit files, run commands — in a loop, and check results before it reports back. A chat assistant only answers with text.</p></details>
+<details><summary>2. Why does a coding agent need <code>CLAUDE.md</code>?</summary><p>It does not remember your project between sessions. <code>CLAUDE.md</code> is loaded at the start of every session and gives it commands, structure and rules.</p></details>
+<details><summary>3. All tests are green after the agent's change. Is the task done?</summary><p>No. Check that the tests cover the spec (including edge cases), that no test was weakened, run them yourself, and make sure you can explain every line.</p></details>
+<details><summary>4. Why is an "Out of scope" section useful in a spec?</summary><p>It stops the agent (and people) from adding features nobody asked for, which keeps diffs small and reviewable.</p></details>
+<details><summary>5. The agent has been going in circles on a bug for 10 minutes. What do you do?</summary><p>Interrupt it (<kbd>Esc</kbd>), clear the context (<code>/clear</code>), and give a smaller, more specific task that includes what you learned — or debug that part yourself.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"How do you use AI coding tools in your daily work?"</summary>
+<p>Example answer: "I use Claude Code as a pair programmer, but I stay in charge. I write a short spec, split it into small tasks, and give the agent one task at a time on a feature branch. I keep a CLAUDE.md with the project's commands and rules. I review every diff like a teammate's PR, run the tests myself, and I don't commit anything I can't explain."</p></details>
+<details><summary>"How do you make sure AI-generated code is correct and secure?"</summary>
+<p>Example answer: "Small diffs, tests that cover the spec including error cases, and the same review checklist I use for human code: scope, correctness, real APIs, new dependencies, security. I pay special attention to test changes, because agents sometimes weaken a test to make it pass. CI runs linters, type checks and tests on every PR."</p></details>
+<details><summary>"What are the risks of using AI agents in a codebase?"</summary>
+<p>Example answer: "Hallucinated APIs, plausible but wrong logic, scope creep, outdated library patterns, and security issues like leaked secrets or unsafe commands. There is also a team risk: code nobody understands. I limit the agent's permissions, keep work on branches, and treat its output as a draft that must pass review."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li>A coding agent is an LLM in a loop: think → use a tool → observe → repeat.</li>
+  <li>It only knows its context. <code>CLAUDE.md</code> gives it your commands, layout and rules every session.</li>
+  <li>You make the decisions in a short spec with an "Out of scope" section; the agent gets one small task at a time.</li>
+  <li>Workflow: spec → task → branch → agent implements → you review → you run tests → commit.</li>
+  <li>Green tests are not proof: read the tests, watch for weakened tests and invented APIs.</li>
+  <li>Hard rule: never commit a line you cannot explain.</li>
+</ul>
+
+<div class="callout note"><span class="title">Interview readiness — Module 00</span>
+<p>A middle developer should be able to explain, without notes:</p>
+<ul>
+  <li>How a Python project is set up with uv: <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.venv</code>, and why virtual environments exist.</li>
+  <li>The difference between runtime and dev dependencies, and what to commit.</li>
+  <li>A team Git workflow: branches, PRs, squash vs merge vs rebase, Conventional Commits.</li>
+  <li>What to do when a secret is committed.</li>
+  <li>How they use AI coding tools responsibly: specs, small tasks, review, tests.</li>
+</ul>
+</div>
+
+<nav class="lesson-nav">
+  <a class="prev" href="M00-L02-git-workflow.html"><small>← Previous</small>M00-L02 Git &amp; GitHub workflow</a>
+  <a class="next" href=""><small>Next →</small>M01-L01 Syntax, variables and the Python mental model</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>

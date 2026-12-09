@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M00-L02 · Git &amp; GitHub workflow</title>
+<meta name="lesson-id" content="M00-L02">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">Module 00 · Kickoff &amp; Tooling · Lesson M00-L02</div>
+  <h1>Git &amp; GitHub workflow for this course</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>35 min</b></span>
+    <span class="chip">Type: <b>Lesson</b></span>
+    <span class="chip">Requires: <b>M00-L01</b></span>
+  </div>
+  <p class="lead">You already know Git. This lesson sets the rules we use for the rest of the course: how the repositories are organized, how to name branches and commits, how to open and merge pull requests, and what a Python project should (and should not) commit.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Understand the course setup: one course repo + five project repos.</li>
+    <li>Use a simple branch workflow (GitHub Flow) with clear branch names.</li>
+    <li>Write commit messages in the <strong>Conventional Commits</strong> format.</li>
+    <li>Set up <code>.gitignore</code> and <code>.gitattributes</code> for Python on Windows.</li>
+    <li>Open, review and merge a pull request from the terminal with the <code>gh</code> CLI.</li>
+  </ul>
+</div>
+
+<div class="callout recall"><span class="title">Quick recall (from previous lessons)</span>
+  <ol>
+    <li>Which three files from a uv project must you commit, and which folder must you never commit?</li>
+    <li>What is the difference between <code>ruff check</code> and <code>ruff format</code>?</li>
+    <li>Why does <code>uv run main.py</code> fail with "program not found" when <code>main.py</code> does not exist?</li>
+  </ol>
+  <details><summary>Answers</summary>
+    <ol>
+      <li>Commit <code>pyproject.toml</code>, <code>uv.lock</code>, <code>.python-version</code>. Never commit <code>.venv/</code>.</li>
+      <li><code>ruff check</code> is a linter: it reports problems (like ESLint). <code>ruff format</code> is a formatter: it rewrites the code style automatically (like Prettier).</li>
+      <li><code>uv run</code> runs a file if it exists; otherwise it treats the argument as the name of a program (command) — and there is no program called <code>main.py</code>.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#repos">How the course uses Git</a></li>
+    <li><a href="#flow">Branches: GitHub Flow</a></li>
+    <li><a href="#commits">Conventional Commits</a></li>
+    <li><a href="#ignore">.gitignore and line endings for Python</a></li>
+    <li><a href="#pr">Pull requests with the gh CLI</a></li>
+    <li><a href="#loop">Your daily loop</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<h2 id="repos">1. How the course uses Git</h2>
+<p>There are two kinds of repositories in this course:</p>
+<table>
+  <tr><th>Repository</th><th>What lives there</th><th>Who sees it</th></tr>
+  <tr><td><code>python-backend-path</code> (this one)</td><td>Lessons, <code>progress.md</code>, your exercise solutions in <code>practice/&lt;module&gt;/</code></td><td>You (can be private)</td></tr>
+  <tr><td>5 project repos (P1–P5)</td><td>One portfolio project each: code, tests, CI, Docker, README</td><td><strong>Recruiters</strong> — public, portfolio quality</td></tr>
+</table>
+<p>Practise the workflow here, where mistakes are cheap. When you start P1, your Git history will be part of your portfolio: hiring managers do open the commit log and the pull requests. A clean history with clear messages tells them "this person works like a professional".</p>
+
+<h2 id="flow">2. Branches: GitHub Flow</h2>
+<p>We use <strong>GitHub Flow</strong> — the simplest branching model, used by most product teams:</p>
+<ol>
+  <li><code>main</code> is always working. You never commit directly to it.</li>
+  <li>For each piece of work, create a short-lived <strong>branch</strong> from <code>main</code>.</li>
+  <li>Commit on the branch, push it, open a <strong>pull request</strong> (PR).</li>
+  <li>Review the diff, let CI run (from M11), then merge into <code>main</code> and delete the branch.</li>
+</ol>
+<pre data-label="diagram"><code class="language-plaintext">main ──●────────────────●──────────────●──▶
+        \              /  \            /
+         ●──●──●──────●    ●──●───────●
+      practice/M00-L02      feat/notes-crud
+        (1–2 days)          (1–2 days)</code></pre>
+<div class="callout note"><span class="title">Why not Git Flow?</span>
+<p>Git Flow (with <code>develop</code>, <code>release/*</code>, <code>hotfix/*</code> branches) was made for software with scheduled releases. Web backends deploy many times a day, so most teams now use GitHub Flow or <strong>trunk-based development</strong> (very short branches, merged several times a day). Know the names for interviews; use GitHub Flow here.</p>
+</div>
+
+<h3>Branch names</h3>
+<p>Use <code>&lt;type&gt;/&lt;short-description&gt;</code> in lowercase with hyphens. The type is the same word as in commit messages (next section):</p>
+<pre data-label="examples"><code class="language-plaintext">practice/M00-L02        # exercises for one lesson (course repo only)
+feat/notes-crud         # new feature
+fix/login-404           # bug fix
+docs/readme-setup       # documentation only
+refactor/user-service   # restructure code, same behavior
+chore/update-deps       # maintenance</code></pre>
+<pre data-label="terminal"><code class="language-bash">git switch main
+git pull                        # get the latest main
+git switch -c practice/M00-L02  # create + switch (newer than "git checkout -b")</code></pre>
+
+<h2 id="commits">3. Conventional Commits</h2>
+<p><strong>Conventional Commits</strong> is a simple standard for commit messages. You may know it from Angular or from <code>commitlint</code> in JS projects. The format:</p>
+<pre data-label="format"><code class="language-plaintext">&lt;type&gt;(&lt;optional scope&gt;): &lt;description&gt;
+
+&lt;optional body: WHY you made the change&gt;
+
+&lt;optional footer: BREAKING CHANGE: ..., Closes #12&gt;</code></pre>
+<table>
+  <tr><th>Type</th><th>Use it when…</th><th>Example</th></tr>
+  <tr><td><code>feat</code></td><td>you add a feature (new behavior for the user)</td><td><code>feat(notes): add auto-summary endpoint</code></td></tr>
+  <tr><td><code>fix</code></td><td>you fix a bug</td><td><code>fix(auth): return 401 for expired tokens</code></td></tr>
+  <tr><td><code>docs</code></td><td>documentation only</td><td><code>docs(readme): add setup steps</code></td></tr>
+  <tr><td><code>test</code></td><td>you add or change tests only</td><td><code>test(notes): cover empty title case</code></td></tr>
+  <tr><td><code>refactor</code></td><td>code changes, behavior stays the same</td><td><code>refactor(db): extract repository layer</code></td></tr>
+  <tr><td><code>chore</code></td><td>maintenance: deps, config, tooling</td><td><code>chore(deps): bump httpx to 0.28</code></td></tr>
+  <tr><td><code>ci</code> / <code>build</code> / <code>perf</code> / <code>style</code></td><td>CI pipelines / build &amp; Docker / performance / formatting only</td><td><code>ci: run pytest on pull requests</code></td></tr>
+</table>
+<p>Rules for the description line:</p>
+<ul>
+  <li><strong>Imperative mood</strong>: "add", not "added" or "adds". Test: "If applied, this commit will <em>add auto-summary endpoint</em>."</li>
+  <li>Lowercase, no period at the end, about 50–72 characters.</li>
+  <li>Say <em>what</em> changed. Put <em>why</em> in the body.</li>
+  <li>A breaking change gets <code>!</code>: <code>feat(api)!: rename /notes to /v2/notes</code>.</li>
+</ul>
+<pre data-label="good vs bad"><code class="language-plaintext">✗ fixed stuff
+✗ Update github_user.py
+✗ WIP
+✓ fix(github-client): handle 404 for unknown users
+✓ feat(github-client): show 3 latest repos in a rich table
+✓ chore: ignore .idea and .ruff_cache</code></pre>
+<div class="callout note"><span class="title">Why teams care</span>
+<p>Tools read these messages: they can generate a changelog, choose the next version number (<code>feat</code> → minor, <code>fix</code> → patch, <code>!</code> → major) and let reviewers scan history fast. It is also a strong hint of seniority in a portfolio.</p>
+</div>
+
+<h3>Small commits</h3>
+<p>One commit = one logical change. If your message needs the word "and", it is probably two commits. To commit only part of a file, use <code>git add -p</code> (patch mode): Git shows each changed block and asks <kbd>y</kbd>/<kbd>n</kbd>.</p>
+
+<h2 id="ignore">4. .gitignore and line endings for Python</h2>
+<h3>.gitignore</h3>
+<p>A good Python <code>.gitignore</code> at the root of the repository:</p>
+<pre data-label=".gitignore"><code class="language-plaintext"># Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Tool caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build output
+dist/
+build/
+*.egg-info/
+
+# Secrets
+.env
+
+# Editors / OS
+.idea/
+.DS_Store
+Thumbs.db</code></pre>
+<p><code>__pycache__/</code> holds <strong>bytecode</strong> — compiled <code>.pyc</code> files that Python creates to start faster. It is like a build cache: never commit it.</p>
+<div class="callout warn"><span class="title">.vscode/ — commit or ignore?</span>
+<p>Both are common. Many teams commit <code>.vscode/settings.json</code> (shared formatter settings) and ignore the rest. <code>.idea/</code> (PyCharm) is usually ignored completely — it contains personal, machine-specific files.</p>
+</div>
+<div class="callout danger"><span class="title">Already committed a file by mistake?</span>
+<p>Adding it to <code>.gitignore</code> is not enough — Git still tracks it. Remove it from the index (Git's list of tracked files), but keep it on disk:</p>
+<pre data-label="terminal"><code class="language-bash">git rm -r --cached .idea
+git commit -m "chore: stop tracking .idea"</code></pre>
+<p>If it was a <strong>secret</strong> (API key in <code>.env</code>) and you pushed it, deleting it is not enough: the key is still in history. <strong>Revoke the key</strong> and create a new one.</p>
+</div>
+
+<h3>Line endings on Windows</h3>
+<p>Windows uses <code>CRLF</code> (<code>\r\n</code>) for line endings; Linux, macOS, Docker and CI use <code>LF</code> (<code>\n</code>). Mixed endings create noisy diffs and can break shell scripts inside Docker. Fix it once per repo with <code>.gitattributes</code>:</p>
+<pre data-label=".gitattributes"><code class="language-plaintext">* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary</code></pre>
+<p>This file is committed, so it works for everyone who clones the repo — unlike <code>git config core.autocrlf</code>, which is a personal setting.</p>
+
+<h2 id="pr">5. Pull requests with the gh CLI</h2>
+<p><code>gh</code> is GitHub's official command-line tool. You can do the whole PR flow without leaving the terminal.</p>
+<pre data-label="terminal (Windows)"><code class="language-powershell">winget install --id GitHub.cli
+# reopen the terminal, then:
+gh auth login          # choose GitHub.com → SSH (you already use SSH) → browser</code></pre>
+<p>macOS: <code>brew install gh</code>. Linux: see <a href="https://cli.github.com">cli.github.com</a>.</p>
+
+<h3>The full flow</h3>
+<pre data-label="terminal"><code class="language-bash">git switch -c practice/M00-L02
+# ...work, commit...
+git push -u origin practice/M00-L02     # -u: remember the remote branch
+
+gh pr create --fill                      # title + body from your commits
+gh pr view --web                         # open it in the browser
+gh pr diff                               # review the diff in the terminal
+gh pr merge --squash --delete-branch     # merge, delete remote branch
+
+git switch main
+git pull                                 # bring the merged change locally
+git branch -d practice/M00-L02           # delete local branch</code></pre>
+
+<h3>Merge strategies</h3>
+<table>
+  <tr><th>Strategy</th><th>Result in <code>main</code></th><th>When</th></tr>
+  <tr><td><strong>Squash and merge</strong></td><td>All branch commits become <strong>one</strong> commit</td><td>Default in this course. Clean, linear history; the PR title becomes the commit message — so make the PR title a Conventional Commit.</td></tr>
+  <tr><td>Merge commit</td><td>All commits + a merge commit</td><td>When each commit on the branch matters on its own.</td></tr>
+  <tr><td>Rebase and merge</td><td>All commits, replayed on top of <code>main</code>, no merge commit</td><td>Teams that want linear history <em>and</em> every commit.</td></tr>
+</table>
+
+<h3>A good PR</h3>
+<ul>
+  <li><strong>Small</strong>: under ~400 changed lines. Big PRs get shallow reviews.</li>
+  <li><strong>Title</strong>: a Conventional Commit — <code>feat(github-client): show latest repos</code>.</li>
+  <li><strong>Description</strong>: what changed, why, how to test it, screenshots if UI.</li>
+  <li><strong>Self-review first</strong>: read your own diff before asking anyone. You will find half of the problems yourself. This habit becomes critical in M00-L03, when an AI agent writes the code and you review every line.</li>
+</ul>
+
+<div class="callout bridge"><span class="title">JS → Python bridge</span>
+<table>
+  <tr><th>JS world</th><th>Python world</th></tr>
+  <tr><td><code>node_modules/</code> in <code>.gitignore</code></td><td><code>.venv/</code>, <code>__pycache__/</code></td></tr>
+  <tr><td><code>dist/</code>, <code>.next/</code>, <code>.nuxt/</code></td><td><code>dist/</code>, <code>build/</code>, <code>*.egg-info/</code></td></tr>
+  <tr><td><code>.eslintcache</code></td><td><code>.ruff_cache/</code>, <code>.mypy_cache/</code></td></tr>
+  <tr><td><code>.nvmrc</code> (commit)</td><td><code>.python-version</code> (commit)</td></tr>
+  <tr><td>husky + commitlint + lint-staged</td><td><strong>pre-commit</strong> framework (M03-L03)</td></tr>
+  <tr><td><code>package-lock.json</code> (commit)</td><td><code>uv.lock</code> (commit)</td></tr>
+</table>
+<p>The Git workflow itself is exactly the same — Git does not care about the language.</p>
+</div>
+
+<h2 id="loop">6. Your daily loop</h2>
+<pre data-label="cheat sheet"><code class="language-bash">git switch main &amp;&amp; git pull              # 1. start from fresh main
+git switch -c practice/M01-L01           # 2. branch
+uv run ruff check . &amp;&amp; uv run ruff format .   # 3. before each commit
+git add -p                               # 4. stage what you mean
+git commit -m "feat(m01): solve exercise 2"
+git push -u origin practice/M01-L01      # 5. push
+gh pr create --fill                      # 6. PR → self-review → merge
+gh pr merge --squash --delete-branch</code></pre>
+<p>PowerShell 5.1 does not support <code>&amp;&amp;</code> — run those commands on separate lines, or use PowerShell 7 / Git Bash.</p>
+
+<h3>Fixing small mistakes</h3>
+<table>
+  <tr><th>Problem</th><th>Command</th></tr>
+  <tr><td>Typo in the last commit message (not pushed yet)</td><td><code>git commit --amend -m "fix: correct message"</code></td></tr>
+  <tr><td>Forgot a file in the last commit (not pushed yet)</td><td><code>git add file.py</code> → <code>git commit --amend --no-edit</code></td></tr>
+  <tr><td>Undo the last commit, keep the changes</td><td><code>git reset --soft HEAD~1</code></td></tr>
+  <tr><td><code>main</code> moved while you worked on a branch</td><td><code>git fetch</code> → <code>git rebase origin/main</code></td></tr>
+  <tr><td>Started work on <code>main</code> by accident (not committed)</td><td><code>git switch -c feat/my-branch</code> — your changes move with you</td></tr>
+</table>
+<div class="callout warn"><span class="title">Rule</span>
+<p>Never rewrite history that is already pushed to a <strong>shared</strong> branch (<code>amend</code>, <code>rebase</code>, <code>push --force</code>). On your own feature branch it is fine — use <code>git push --force-with-lease</code>, which refuses to overwrite commits you have not seen.</p>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong>Committing directly to <code>main</code></strong> → no review, no PR history. Always branch.</li>
+  <li><strong>Messages like "fix", "update", "wip"</strong> → useless history. Use Conventional Commits.</li>
+  <li><strong>Committing <code>.venv/</code>, <code>__pycache__/</code>, <code>.idea/</code></strong> → noisy, huge repo. Set up <code>.gitignore</code> first.</li>
+  <li><strong>Committing <code>.env</code> with real keys</strong> → leaked secrets. Bots scan public GitHub for keys within minutes.</li>
+  <li><strong>One giant PR at the end of the week</strong> → impossible to review. Small PRs, often.</li>
+  <li><strong>Mixing formatting and logic in one commit</strong> → the real change hides in noise. Run <code>ruff format</code> as a separate <code>style:</code> commit if it touches many lines.</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>branch</dt><dd>A movable pointer to a line of commits. You work on it without touching <code>main</code>.</dd>
+  <dt>pull request (PR)</dt><dd>A request to merge one branch into another, with a diff, discussion and checks.</dd>
+  <dt>GitHub Flow</dt><dd>A branching model: <code>main</code> is always working; all work goes through short branches and PRs.</dd>
+  <dt>trunk-based development</dt><dd>A model where everyone merges very small changes into <code>main</code> (the "trunk") very often.</dd>
+  <dt>squash</dt><dd>To combine several commits into one.</dd>
+  <dt>rebase</dt><dd>To replay your commits on top of another commit, so history looks linear.</dd>
+  <dt>imperative mood</dt><dd>The verb form of a command: "add", "fix", "remove".</dd>
+  <dt>index (staging area)</dt><dd>The list of changes that will go into your next commit (<code>git add</code> puts them there).</dd>
+  <dt>bytecode</dt><dd>A low-level form of your code that Python creates and caches in <code>__pycache__/</code>.</dd>
+  <dt>line ending</dt><dd>The invisible characters at the end of each line: <code>LF</code> on Linux/macOS, <code>CRLF</code> on Windows.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Do all exercises in the course repository (<code>python-backend-path</code>), on a branch called <code>practice/M00-L02</code>.</p>
+
+<div class="exercise"><h3>Exercise 1 — Clean up the repo <span class="level easy">easy</span></h3>
+<p>Run <code>git status</code> in the course repo. Update the root <code>.gitignore</code> so that tool caches and editor folders (for example <code>.idea/</code>, <code>.ruff_cache/</code>) are not shown as untracked. Add a <code>.gitattributes</code> file for LF line endings. Commit with a Conventional Commit message.</p>
+<details><summary>Hint</summary><p>After editing, <code>git status --ignored</code> shows what is now ignored. Check that <code>.venv</code> and <code>.idea</code> appear in the "Ignored files" list. The type for this commit is <code>chore</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Name that commit <span class="level easy">easy</span></h3>
+<p>Write a Conventional Commit message (one line) for each change. Put your answers in <code>practice/M00/NOTES.md</code>.</p>
+<ol>
+  <li>You added the 404 handling to <code>github_user.py</code>.</li>
+  <li>You fixed a typo in <code>README.md</code>.</li>
+  <li>You added <code>rich</code> to the dependencies.</li>
+  <li>You moved the HTTP call into a separate function; output is the same.</li>
+  <li>You renamed the API route <code>/users</code> to <code>/v2/users</code>, and old clients will break.</li>
+</ol>
+<details><summary>Hint</summary><p>Think about who notices the change: the user (<code>feat</code>/<code>fix</code>), only developers (<code>refactor</code>/<code>chore</code>/<code>docs</code>), or old clients (<code>!</code>).</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Your first PR <span class="level medium">medium</span></h3>
+<p>Install and log in to <code>gh</code>. Commit your M00-L01 solutions (<code>practice/M00/</code>) on the <code>practice/M00-L02</code> branch in small commits (one per exercise). Push, open a PR with <code>gh pr create</code>, read the diff with <code>gh pr diff</code>, and merge it with <strong>squash</strong>. Then pull <code>main</code> and delete the local branch.</p>
+<details><summary>Hint</summary><p>Use <code>git add practice/M00/github_user.py</code> (one file at a time) instead of <code>git add .</code>. Give the PR a Conventional Commit title, because with squash merge it becomes the commit message on <code>main</code>. Check the result with <code>git log --oneline -5</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — PR template <span class="level medium">medium</span></h3>
+<p>Create <code>.github/pull_request_template.md</code> in the course repo with three sections: <em>What</em>, <em>Why</em>, <em>How to test</em>, plus a checklist (<code>- [ ] ruff check passes</code>, <code>- [ ] I reviewed my own diff</code>). Open a new PR and check that GitHub fills the description from the template.</p>
+<details><summary>Hint</summary><p><code>gh pr create --fill</code> uses your commits, not the template. Use <code>gh pr create</code> without <code>--fill</code> (it asks questions), or open the PR in the browser with <code>gh pr create --web</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 5 — Clean history <span class="level hard">hard</span></h3>
+<p>On a new branch, make three messy commits (<code>wip</code>, <code>wip 2</code>, <code>fix typo</code>) that together add a small file. Then turn them into <strong>one</strong> clean Conventional Commit <em>before</em> you push — without an interactive editor. Explain in <code>NOTES.md</code> why this is safe before pushing and risky after pushing to a shared branch.</p>
+<details><summary>Hint</summary><p><code>git reset --soft HEAD~3</code> moves the branch back 3 commits but keeps all changes staged. Then make one new commit.</p></details>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. What are the two main rules of GitHub Flow?</summary><p><code>main</code> is always working (deployable), and every change goes through a short-lived branch and a pull request.</p></details>
+<details><summary>2. Which is a correct Conventional Commit: "Added login page.", "feat: add login page", "feat: Adds login page"?</summary><p><code>feat: add login page</code> — imperative mood, lowercase, no period.</p></details>
+<details><summary>3. You added <code>.env</code> to <code>.gitignore</code>, but <code>git status</code> still shows it as modified. Why, and how do you fix it?</summary><p>The file is already tracked; <code>.gitignore</code> only affects untracked files. Run <code>git rm --cached .env</code> and commit. If it contained real secrets and was pushed, revoke them too.</p></details>
+<details><summary>4. Why is the PR title important when you use squash and merge?</summary><p>All commits become one commit on <code>main</code>, and the PR title becomes its message. So the title must be a good Conventional Commit.</p></details>
+<details><summary>5. Why use <code>.gitattributes</code> instead of <code>core.autocrlf</code>?</summary><p><code>.gitattributes</code> is committed and applies to everyone who clones the repo. <code>core.autocrlf</code> is a personal, per-machine setting.</p></details>
+<details><summary>6. What is the difference between <code>git push --force</code> and <code>git push --force-with-lease</code>?</summary><p><code>--force</code> overwrites the remote branch no matter what. <code>--force-with-lease</code> refuses if the remote has commits you have not fetched, so you do not delete a teammate's work by accident.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"Describe your Git workflow."</summary>
+<p>Example answer: "We use GitHub Flow: <code>main</code> is always deployable, every change goes through a short-lived feature branch and a pull request. PRs are small, CI runs tests and linters, and at least one person reviews. We squash-merge with a Conventional Commit title, so the history on <code>main</code> is linear and we can generate changelogs automatically."</p></details>
+<details><summary>"Merge or rebase — what is the difference, and when do you use each?"</summary>
+<p>Example answer: "Merge joins two histories and keeps them as they are, with a merge commit. Rebase replays my commits on top of another branch, so history becomes linear, but commit hashes change. I rebase my own feature branch on <code>main</code> to stay up to date, but I never rebase a branch other people use. For integrating into <code>main</code>, I prefer squash merge."</p></details>
+<details><summary>"Someone pushed an API key to a public repo. What do you do?"</summary>
+<p>Example answer: "First, revoke and rotate the key immediately — assume it is already stolen, because bots scan GitHub constantly. Then remove it from the code and load it from environment variables. Cleaning history (with <code>git filter-repo</code>) is optional and comes after rotation. Finally, add prevention: <code>.env</code> in <code>.gitignore</code>, secret scanning, and a pre-commit hook."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li>Course repo for lessons and practice; five separate public repos for the portfolio projects.</li>
+  <li>GitHub Flow: <code>main</code> always works; branch → commits → PR → review → squash merge.</li>
+  <li>Branch names: <code>type/short-description</code>. Commits: <code>type(scope): imperative description</code>.</li>
+  <li>Small commits and small PRs. Review your own diff before anyone else does.</li>
+  <li>Python <code>.gitignore</code>: <code>.venv/</code>, <code>__pycache__/</code>, tool caches, <code>.env</code>, <code>.idea/</code>. Use <code>.gitattributes</code> for LF line endings.</li>
+  <li>Never rewrite pushed shared history; on your own branch use <code>--force-with-lease</code>.</li>
+  <li>A leaked secret must be revoked — deleting the commit is not enough.</li>
+</ul>
+
+<nav class="lesson-nav">
+  <a class="prev" href="M00-L01-environment-setup.html"><small>← Previous</small>M00-L01 Environment setup</a>
+  <a class="next" href="M00-L03-ai-coding-agent.html"><small>Next →</small>M00-L03 Working with an AI coding agent</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>
