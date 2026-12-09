@@ -1,0 +1,35 @@
+[project]
+name = "m00-l03"
+version = "0.1.0"
+description = "M00-L03 practice: leading an AI coding agent"
+readme = "README.md"
+authors = [
+    { name = "Stas Kozak", email = "kozak.stasan@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+m00-l03 = "m00_l03:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN"]
