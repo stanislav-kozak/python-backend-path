@@ -1,0 +1,35 @@
+[project]
+name = "m01-l01"
+version = "0.1.0"
+description = "M01-L01 practice: syntax, variables and the Python mental model"
+readme = "README.md"
+authors = [
+    { name = "Stas Kozak", email = "kozak.stasan@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+m01-l01 = "m01_l01:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ANN"]
