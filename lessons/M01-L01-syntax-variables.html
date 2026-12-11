@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M01-L01 · Syntax, variables and the Python mental model (vs JavaScript)</title>
+<meta name="lesson-id" content="M01-L01">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">Module 01 · Python Core for JS Developers · Lesson M01-L01</div>
+  <h1>Syntax, variables and the Python mental model (vs JavaScript)</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>40 min</b></span>
+    <span class="chip">Type: <b>Lesson</b></span>
+    <span class="chip">Requires: <b>M00-L01 – M00-L03</b></span>
+  </div>
+  <p class="lead">You already know how to program. This lesson replaces your JavaScript instincts with the right Python ones: blocks by indentation, variables as names for objects, strong dynamic typing, and type hints that nobody checks at runtime.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Read and write basic Python syntax: indentation, colons, comments, line breaks.</li>
+    <li>Explain the "names point to objects" model, and the difference between <code>==</code> and <code>is</code>.</li>
+    <li>Explain why Python is <strong>dynamically</strong> but <strong>strongly</strong> typed, and how that differs from JavaScript.</li>
+    <li>Use type hints and know what does (and does not) check them.</li>
+    <li>Use Python assignment forms and operators: unpacking, <code>+=</code>, <code>//</code>, chained comparisons, <code>and</code>/<code>or</code>.</li>
+    <li>Follow PEP 8 naming and structure a script with <code>main()</code> and <code>if __name__ == "__main__"</code>.</li>
+  </ul>
+</div>
+
+<div class="callout recall"><span class="title">Quick recall (from previous lessons)</span>
+  <ol>
+    <li>What does <code>uv run hello.py</code> do in a project folder that has a <code>pyproject.toml</code>?</li>
+    <li>Write a Conventional Commit message for "added my solutions for lesson M01-L01".</li>
+    <li>An agent's diff makes the tests green, but it removed two asserts. What do you do?</li>
+  </ol>
+  <details><summary>Answers</summary>
+    <ol>
+      <li>It makes sure the <code>.venv</code> exists and matches <code>uv.lock</code> (creating or syncing it if needed), then runs the script with that environment's Python.</li>
+      <li><code>chore(practice): add M01-L01 exercise solutions</code></li>
+      <li>Reject it. Restore the asserts, and ask for a fix in the code, not in the tests. A weakened test proves nothing.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#run">Running Python: scripts and the REPL</a></li>
+    <li><a href="#syntax">Syntax: indentation instead of braces</a></li>
+    <li><a href="#names">Variables are names, not boxes</a></li>
+    <li><a href="#types">Dynamic but strong typing</a></li>
+    <li><a href="#hints">Type hints</a></li>
+    <li><a href="#assign">Assignment and operators</a></li>
+    <li><a href="#scope">No block scope</a></li>
+    <li><a href="#style">Naming, PEP 8 and script structure</a></li>
+    <li><a href="#bridge">JS → Python cheat sheet</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<div class="callout note"><span class="title">Setup for this module</span>
+<p>All M01 exercises go into one uv project, <code>practice/M01/</code>. Create it once, from the repo root:</p>
+<pre data-label="terminal"><code class="language-bash">uv init --app practice/M01
+cd practice/M01
+uv add --dev pytest ruff</code></pre>
+<p>Save each example below as a file with the given name and run it with <code>uv run &lt;file&gt;.py</code>.</p>
+</div>
+
+<h2 id="run">1. Running Python: scripts and the REPL</h2>
+<p>There are two ways to run Python code:</p>
+<ul>
+  <li><strong>A script</strong>: <code>uv run hello.py</code>. Python runs the file from top to bottom. There is no build step and no bundler.</li>
+  <li><strong>The REPL</strong> (Read–Eval–Print Loop), an interactive shell like the Node.js REPL or the browser console: <code>uv run python</code>. Type an expression, and it prints the value. Exit with <code>exit</code> or <kbd>Ctrl</kbd>+<kbd>Z</kbd> <kbd>Enter</kbd> on Windows.</li>
+</ul>
+<pre data-label="REPL (uv run python)"><code class="language-python">&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; name = "Ada"
+&gt;&gt;&gt; name.upper()
+'ADA'
+&gt;&gt;&gt; help(str.upper)        # built-in docs for anything; press q to quit</code></pre>
+<p>Use the REPL to check small things in seconds. Use <code>uv run python -i script.py</code> to run a script and then stay in the REPL with all its variables. That's great for exploring.</p>
+
+<h2 id="syntax">2. Syntax: indentation instead of braces</h2>
+<p>In JavaScript, <code>{ }</code> marks a block, and indentation is just style. In Python, <strong>indentation is the syntax</strong>. A line that ends with a colon <code>:</code> opens a block. Every line in the block has the same indentation (4 spaces is the standard).</p>
+<pre data-label="hello.py"><code class="language-python"># A comment starts with #. There are no /* block comments */.
+name = "Ada"
+age = 36
+
+if age &gt;= 18:
+    print(f"{name} is an adult")  # f-string: like a JS template literal
+else:
+    print(f"{name} is a minor")
+
+print("done")  # back at the left edge: outside the if/else</code></pre>
+<ul>
+  <li>No semicolons, and no parentheses around the condition.</li>
+  <li>A newline ends a statement. To continue a long expression, keep it inside <code>( )</code>, <code>[ ]</code> or <code>{ }</code>. Python joins those lines automatically. Avoid the <code>\</code> line continuation.</li>
+  <li>An empty block is a syntax error. Use <code>pass</code> as a "do nothing" placeholder.</li>
+</ul>
+<pre data-label="bad_indent.py"><code class="language-python">is_ready = True
+if is_ready:
+print("go")</code></pre>
+<pre data-label="terminal: uv run bad_indent.py"><code class="language-plaintext">  File "...\bad_indent.py", line 3
+    print("go")
+    ^^^^^
+IndentationError: expected an indented block after 'if' statement on line 2</code></pre>
+<div class="callout warn"><span class="title">Tabs vs spaces</span>
+<p>Never mix tabs and spaces. Configure VS Code to insert 4 spaces (the Python extension does this), and let <code>ruff format</code> fix the rest.</p>
+</div>
+
+<h2 id="names">3. Variables are names, not boxes</h2>
+<p>This is the most important idea in this lesson. In Python, <strong>everything is an object</strong>, including <code>5</code>, <code>"hi"</code>, <code>None</code> and functions. A variable is a <strong>name</strong> (a label) that points to an object. Assignment never copies anything. It only attaches a name to an object.</p>
+<pre data-label="names and objects"><code class="language-plaintext">a = [1, 2, 3]        a ──┐
+b = a                    ├──► [1, 2, 3]     one list object, two names
+                     b ──┘
+
+x = 10               x ──► 10
+x = x + 1            x ──► 11               x is "re-bound" to a new object;
+                                            the 10 object did not change</code></pre>
+<pre data-label="names_and_objects.py"><code class="language-python">a = [1, 2, 3]
+b = a  # b is a second name for the SAME list
+b.append(4)
+print(a)  # [1, 2, 3, 4]
+print(a is b)  # True: one object, two names
+
+c = [1, 2, 3, 4]
+print(a == c)  # True: equal values
+print(a is c)  # False: two different objects
+
+x = 10
+y = x
+x = x + 1  # rebinding: x now points to a NEW int object
+print(x, y)  # 11 10</code></pre>
+<p>If you know JS, this looks familiar: objects and arrays in JS work the same way. The difference is that in Python, <em>numbers and strings are objects too</em>. They're simply <strong>immutable</strong> (they can't be changed in place), so you never notice the sharing. Lesson M01-L06 goes deeper into mutability.</p>
+
+<h3><code>==</code> vs <code>is</code></h3>
+<table>
+  <tr><th>Operator</th><th>Question it answers</th><th>Use it for</th></tr>
+  <tr><td><code>a == b</code></td><td>Do they have equal <strong>values</strong>?</td><td>Almost everything</td></tr>
+  <tr><td><code>a is b</code></td><td>Are they the <strong>same object</strong> in memory?</td><td><code>x is None</code>, <code>x is not None</code>, and <code>True</code>/<code>False</code> singletons</td></tr>
+</table>
+<p>Python has no <code>===</code>. Its <code>==</code> is already "strict" in the way that matters: it never converts a string to a number.</p>
+<div class="callout danger"><span class="title">Never compare numbers or strings with <code>is</code></span>
+<p><code>x is 1000</code> may be <code>True</code> or <code>False</code>, depending on internal caching in CPython. Ruff and Python itself warn about this (<code>SyntaxWarning: "is" with 'int' literal</code>). Use <code>==</code>.</p>
+</div>
+
+<h2 id="types">4. Dynamic but strong typing</h2>
+<p>Two separate questions describe a type system:</p>
+<table>
+  <tr><th></th><th>JavaScript</th><th>Python</th><th>TypeScript</th></tr>
+  <tr><td><strong>When are types checked?</strong></td><td>Runtime (dynamic)</td><td>Runtime (dynamic)</td><td>Compile time (static), then erased</td></tr>
+  <tr><td><strong>Are types converted silently?</strong></td><td>Yes — weak: <code>"1" + 1</code> → <code>"11"</code></td><td>No — strong: <code>"1" + 1</code> → <code>TypeError</code></td><td>Compiler blocks most cases</td></tr>
+</table>
+<pre data-label="REPL"><code class="language-python">&gt;&gt;&gt; "1" + 1
+Traceback (most recent call last):
+  File "&lt;python-input-0&gt;", line 1, in &lt;module&gt;
+    "1" + 1
+TypeError: can only concatenate str (not "int") to str
+&gt;&gt;&gt; int("3.5")          # traceback shortened
+ValueError: invalid literal for int() with base 10: '3.5'</code></pre>
+<p>Python makes you convert explicitly. That gives you a loud error early instead of a strange value later.</p>
+<pre data-label="types_demo.py"><code class="language-python">age = 36
+print(type(age))  # &lt;class 'int'&gt;
+print(type(3.5), type("hi"), type(True), type(None))
+print(isinstance(age, int))  # True
+
+print(int("42") + 1)  # 43: you convert explicitly
+print("42" + str(1))  # 421
+print(1 == 1.0)  # True: int and float compare by value
+print(1 == "1")  # False: no coercion, no error
+
+big = 2**64
+print(big)  # 18446744073709551616: ints never overflow
+print((255).bit_length())  # 8: even an int has methods</code></pre>
+<p>Output of the second line: <code>&lt;class 'float'&gt; &lt;class 'str'&gt; &lt;class 'bool'&gt; &lt;class 'NoneType'&gt;</code>.</p>
+<div class="callout bridge"><span class="title">JS → Python: numbers</span>
+<p>JS has one <code>number</code> type (a 64-bit float) plus <code>BigInt</code>. Python has <code>int</code> (whole numbers with unlimited size, exact) and <code>float</code> (64-bit, like JS). So <code>2**64</code> is exact in Python, while in JS <code>2**64 + 1 === 2**64</code> is <code>true</code>. Strings, numbers, <code>None</code> and booleans are covered in M01-L02.</p>
+</div>
+<p>Use <code>isinstance(x, int)</code> instead of <code>type(x) == int</code>. It also accepts subclasses, which is what you want in almost every case.</p>
+
+<h2 id="hints">5. Type hints</h2>
+<p>Python has optional <strong>type hints</strong> (also called <strong>annotations</strong>). They look a lot like TypeScript:</p>
+<pre data-label="hints_example.py"><code class="language-python">def full_name(first: str, last: str) -&gt; str:
+    return f"{first} {last}"
+
+
+retries: int = 3
+tags: list[str] = ["python", "backend"]
+print(full_name("Ada", "Lovelace"), retries, tags)</code></pre>
+<p>There is one big difference from TypeScript. <strong>Python ignores the hints when it runs your code.</strong> There is no compile step. The hints are checked only by separate tools: a <strong>type checker</strong> (mypy, Pyright/Pylance in VS Code) and your reviewer's eyes.</p>
+<pre data-label="hints.py"><code class="language-python">count: int = 0
+count = "zero"  # Python runs this without complaint
+print(count)  # zero</code></pre>
+<pre data-label="terminal"><code class="language-bash">uv run hints.py        # prints: zero
+uvx mypy hints.py      # hints.py:2: error: Incompatible types in assignment
+                       #   (expression has type "str", variable has type "int")</code></pre>
+<p>This course uses type hints <strong>everywhere</strong>. The industry does too: FastAPI and Pydantic even read hints at runtime to validate data. You'll add mypy to your workflow in M03-L03 and go deeper in M02-L08. For now, write hints on every function: parameter types and the return type (<code>-&gt; None</code> if it returns nothing).</p>
+
+<h2 id="assign">6. Assignment and operators</h2>
+<pre data-label="assignment.py"><code class="language-python">MAX_RETRIES = 3  # a constant by convention only
+
+x, y = 1, 2
+x, y = y, x  # swap without a temp variable
+print(x, y)  # 2 1
+
+first, *rest = [10, 20, 30]
+print(first, rest)  # 10 [20, 30]
+
+total = 0
+total += 5  # there is no total++ in Python
+total *= MAX_RETRIES
+print(total)  # 15
+
+a = b = 0  # chained assignment: both names -&gt; the same 0
+print(a, b)  # 0 0</code></pre>
+<ul>
+  <li>There are no <code>let</code>, <code>const</code> or <code>var</code> keywords. The first assignment creates the name.</li>
+  <li>There is no real constant. <code>UPPER_CASE</code> tells other developers "do not reassign this". If you want a checker to enforce it, use the type hint <code>Final</code> (<code>from typing import Final</code>).</li>
+  <li><code>first, *rest = ...</code> is <strong>unpacking</strong>. It works like JS destructuring <code>const [first, ...rest] = arr</code>. More in M01-L03.</li>
+</ul>
+<pre data-label="operators.py"><code class="language-python">print(7 / 2)  # 3.5: / always returns a float
+print(7 // 2)  # 3: floor division
+print(-7 // 2)  # -4: floors toward minus infinity, not toward zero
+print(7 % 3)  # 1
+print(2**10)  # 1024: power (JS: 2 ** 10 too)
+
+age = 25
+print(18 &lt;= age &lt; 65)  # True: chained comparison
+print(age &gt; 18 and age &lt; 65)  # same thing, the long way
+
+name = ""
+print(name or "anonymous")  # anonymous: `or` returns an operand, like JS ||
+print(not name)  # True: empty string is falsy</code></pre>
+<table>
+  <tr><th>JavaScript</th><th>Python</th><th>Note</th></tr>
+  <tr><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td><code>and</code>, <code>or</code>, <code>not</code></td><td>Same short-circuit rules; they return one of the operands</td></tr>
+  <tr><td><code>Math.floor(a / b)</code></td><td><code>a // b</code></td><td>With a float operand, the result is a float: <code>7.0 // 2</code> → <code>3.0</code></td></tr>
+  <tr><td><code>a ?? b</code></td><td><code>b if a is None else a</code></td><td>No <code>??</code> operator. <code>a or b</code> is close but also replaces <code>0</code> and <code>""</code></td></tr>
+  <tr><td><code>i++</code></td><td><code>i += 1</code></td><td>No <code>++</code>/<code>--</code>. <code>++i</code> is valid but means <code>+(+i)</code>, so it does nothing!</td></tr>
+  <tr><td><code>x === y</code></td><td><code>x == y</code></td><td>No coercion, so no need for <code>===</code></td></tr>
+</table>
+
+<h2 id="scope">7. No block scope</h2>
+<p>In JS, <code>let</code> and <code>const</code> live only inside their <code>{ }</code> block. Python has no block scope. <code>if</code>, <code>for</code>, <code>while</code> and <code>with</code> do <strong>not</strong> create a new scope. Only functions (and classes, and modules) do. That's similar to old JS <code>var</code>.</p>
+<pre data-label="no_block_scope.py"><code class="language-python">is_admin = True
+if is_admin:
+    role = "admin"
+print(role)  # admin: still visible after the if block
+
+for i in range(3):
+    squared = i * i
+print(i, squared)  # 2 4: the loop variable "leaks" too</code></pre>
+<div class="callout warn"><span class="title">Why this matters</span>
+<p>If <code>is_admin</code> were <code>False</code>, <code>role</code> would never be created, and <code>print(role)</code> would crash with <code>NameError</code>. Define the variable before the <code>if</code> (for example <code>role = "user"</code>) so it exists on every path. Scope rules (<code>global</code>, <code>nonlocal</code>, closures) come in M01-L06.</p>
+</div>
+
+<h2 id="style">8. Naming, PEP 8 and script structure</h2>
+<p><strong>PEP 8</strong> is the official Python style guide. Teams don't argue about it. They let a formatter (<code>ruff format</code>, like Prettier) and a linter (<code>ruff check</code>, like ESLint) apply it.</p>
+<table>
+  <tr><th>What</th><th>Python style</th><th>JS habit to drop</th></tr>
+  <tr><td>Variables, functions, modules</td><td><code>user_name</code>, <code>get_user()</code>, <code>user_service.py</code></td><td><code>userName</code>, <code>getUser()</code></td></tr>
+  <tr><td>Constants</td><td><code>MAX_RETRIES</code></td><td>same</td></tr>
+  <tr><td>Classes</td><td><code>UserService</code></td><td>same</td></tr>
+  <tr><td>"Private" (internal) names</td><td><code>_cache</code> (a convention, not enforced)</td><td><code>#cache</code></td></tr>
+  <tr><td>Booleans</td><td><code>is_active</code>, <code>has_access</code></td><td>same idea</td></tr>
+</table>
+<h3>The standard script shape</h3>
+<pre data-label="greet.py"><code class="language-python">"""Ask for a name and an age, then greet the user."""
+
+
+def main() -&gt; None:
+    name = input("Your name: ").strip()
+    age = int(input("Your age: "))  # input() always returns str
+    years_to_100 = 100 - age
+    print(f"Hi {name}! You will be 100 in {years_to_100} years.")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<ul>
+  <li>The first string in a file is the <strong>docstring</strong>, the module's documentation.</li>
+  <li><code>__name__</code> is <code>"__main__"</code> only when the file is run directly. When another file (or a test) <em>imports</em> it, <code>main()</code> doesn't run. This is how you make a script both runnable and testable. M01-L08 explains modules fully.</li>
+  <li>Keep logic in functions, not at the top level. Top-level code runs on import.</li>
+</ul>
+<p>Python has a short philosophy you'll see quoted in code reviews. Run <code>uv run python -c "import this"</code> and read it. Two lines to remember: <em>"Explicit is better than implicit"</em> and <em>"Readability counts"</em>.</p>
+
+<h2 id="bridge">9. JS → Python cheat sheet</h2>
+<div class="callout bridge"><span class="title">JS → Python</span>
+<table>
+  <tr><th>JavaScript / TypeScript</th><th>Python</th></tr>
+  <tr><td><code>let x = 1; const Y = 2;</code></td><td><code>x = 1</code> / <code>Y = 2</code></td></tr>
+  <tr><td><code>let n: number = 1</code></td><td><code>n: int = 1</code> (not enforced at runtime)</td></tr>
+  <tr><td><code>null</code>, <code>undefined</code></td><td><code>None</code> (only one "nothing" value)</td></tr>
+  <tr><td><code>true</code> / <code>false</code></td><td><code>True</code> / <code>False</code> (capitalized)</td></tr>
+  <tr><td><code>console.log(a, b)</code></td><td><code>print(a, b)</code></td></tr>
+  <tr><td><code>`Hi ${name}`</code></td><td><code>f"Hi {name}"</code></td></tr>
+  <tr><td><code>typeof x</code></td><td><code>type(x)</code>, <code>isinstance(x, int)</code></td></tr>
+  <tr><td><code>if (a &amp;&amp; !b) { ... }</code></td><td><code>if a and not b:</code> + indented block</td></tr>
+  <tr><td><code>// comment</code></td><td><code># comment</code></td></tr>
+  <tr><td><code>Number("42")</code>, <code>String(42)</code></td><td><code>int("42")</code> / <code>float("4.2")</code>, <code>str(42)</code></td></tr>
+  <tr><td><code>if (require.main === module)</code></td><td><code>if __name__ == "__main__":</code></td></tr>
+</table>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong>Inconsistent indentation</strong> → <code>IndentationError</code>, or worse: a line silently ends up outside the block. Let <code>ruff format</code> format your files.</li>
+  <li><strong>Forgetting that <code>input()</code> returns <code>str</code></strong> → <code>"5" + 1</code> fails with <code>TypeError</code>. Convert with <code>int()</code>/<code>float()</code>.</li>
+  <li><strong>Using <code>is</code> to compare values</strong> → works "sometimes" because of caching, then fails in production. Use <code>is</code> only with <code>None</code>.</li>
+  <li><strong>Writing <code>i++</code></strong> → <code>SyntaxError</code>. Writing <code>++i</code> → silently does nothing.</li>
+  <li><strong>Thinking type hints protect you at runtime</strong> → they don't. Run a type checker, and validate external input (Pydantic, M02-L09).</li>
+  <li><strong>Thinking <code>b = a</code> copies a list</strong> → both names share one object. Copy explicitly: <code>list(a)</code> or <code>a.copy()</code>.</li>
+  <li><strong>camelCase names</strong> → work, but look foreign in every Python code review. Ruff's <code>N</code> rules flag them.</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>REPL</dt><dd>Read–Eval–Print Loop: an interactive shell that runs one line at a time and prints the result.</dd>
+  <dt>block</dt><dd>A group of statements that belong together, such as the body of an <code>if</code>. In Python, it's marked by indentation.</dd>
+  <dt>object</dt><dd>A value in memory with a type, for example the number 5 or a list. In Python, every value is an object.</dd>
+  <dt>name / binding</dt><dd>A variable name that points to an object. Assignment creates or changes a binding.</dd>
+  <dt>rebinding</dt><dd>Pointing an existing name to a different object, for example <code>x = x + 1</code>.</dd>
+  <dt>identity</dt><dd>Which exact object something is. <code>is</code> compares identity; <code>==</code> compares values.</dd>
+  <dt>immutable</dt><dd>Can't be changed after creation. <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code> and <code>None</code> are immutable.</dd>
+  <dt>dynamic typing</dt><dd>Types belong to values and are checked while the program runs, not before.</dd>
+  <dt>strong typing</dt><dd>The language doesn't silently convert values between unrelated types.</dd>
+  <dt>type hint (annotation)</dt><dd>Optional type information in the code, used by tools and readers but ignored when the code runs.</dd>
+  <dt>type checker</dt><dd>A tool (mypy, Pyright) that reads type hints and finds type errors without running the code.</dd>
+  <dt>unpacking</dt><dd>Assigning the items of a sequence to several names at once: <code>a, b = 1, 2</code>.</dd>
+  <dt>PEP 8</dt><dd>The official Python style guide. "PEP" means Python Enhancement Proposal.</dd>
+  <dt>docstring</dt><dd>A string literal at the start of a module, function or class that documents it.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Work in <code>practice/M01/</code> (see the setup box at the top) on a branch, for example <code>practice/M01-L01</code>. Every file must pass <code>uv run ruff check .</code> and <code>uv run ruff format --check .</code>.</p>
+
+<div class="exercise"><h3>Exercise 1 — Translate from JavaScript <span class="level easy">easy</span></h3>
+<p>Rewrite this JS in idiomatic Python as <code>order_total.py</code>. Your output must match the JS output exactly: <code>Total: 432, big order: true</code> and <code>61</code>, except that Python prints booleans as <code>True</code> and <code>432.0</code> is fine.</p>
+<pre data-label="order_total.js"><code class="language-javascript">const TAX_RATE = 0.2;
+let price = 120;
+let quantity = 3;
+let total = price * quantity;
+total += total * TAX_RATE;
+const isBigOrder = total &gt; 300 &amp;&amp; quantity &gt;= 3;
+console.log(`Total: ${total}, big order: ${isBigOrder}`);
+console.log(Math.floor(total / 7));</code></pre>
+<details><summary>Hint</summary><p>Watch the last line. <code>total</code> is a float, so <code>total // 7</code> gives <code>61.0</code>, not <code>61</code>. How do you get an <code>int</code>? Also check your names: no camelCase.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Predict the output <span class="level easy">easy</span></h3>
+<p>Do <strong>not</strong> run this yet. In <code>practice/M01/NOTES.md</code>, write what each <code>print</code> shows and <em>why</em>, in one short sentence each. Then save it as <code>predict.py</code>, run it, and fix your notes.</p>
+<pre data-label="predict.py"><code class="language-python">scores = [90, 85]
+backup = scores
+scores.append(70)
+level = 1
+old_level = level
+level += 1
+copy = list(scores)
+print(backup)
+print(old_level, level)
+print(copy == scores, copy is scores)
+print(5 // 2, -5 // 2, 5 / 5)
+print("" or None or 0 or "last")</code></pre>
+<details><summary>Hint</summary><p>For each line, draw the names-and-arrows picture from section 3. For the last line, remember that <code>or</code> returns the first truthy operand, or the last operand if none is truthy.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Unit converter script <span class="level medium">medium</span></h3>
+<p>Write <code>converter.py</code>. It asks for a distance in kilometers (decimals allowed), then prints it in miles, rounded to 2 decimals: <code>5.0 km = 3.11 mi</code>. Use the standard script shape (<code>main()</code> + <code>__name__</code> check), a module docstring, a constant for the factor (1 km = 0.621371 mi), and type hints on every function. If the input isn't a number, it's OK to crash for now. You'll handle errors properly in M01-L07.</p>
+<details><summary>Hint</summary><p><code>float(input(...))</code> converts the text. For rounding inside an f-string, use the format spec <code>{miles:.2f}</code>. M01-L02 explains format specs.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — Make it testable <span class="level hard">hard</span></h3>
+<p>Refactor <code>converter.py</code>. Move the math into <code>km_to_miles(km: float) -&gt; float</code>, and keep <code>input()</code>/<code>print()</code> only in <code>main()</code>. Then write <code>tests/test_converter.py</code> with at least 4 tests: <code>0</code>, <code>1</code>, a decimal value, and a negative value. Decide whether a negative distance should be allowed, and write that decision in the function's docstring. Run <code>uv run pytest</code>.</p>
+<details><summary>Hint</summary><p>Floats are not exact (<code>0.1 + 0.2 != 0.3</code>), so don't compare float results with <code>==</code>. Use <code>pytest.approx</code>: <code>assert km_to_miles(1) == pytest.approx(0.621371)</code>. For imports to work from <code>tests/</code>, add <code>[tool.pytest.ini_options]</code> with <code>pythonpath = ["."]</code> to <code>pyproject.toml</code>.</p></details>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. What is the difference between <code>==</code> and <code>is</code>? When do you use <code>is</code>?</summary><p><code>==</code> compares values; <code>is</code> checks that both sides are the same object. Use <code>is</code> for <code>None</code> (<code>x is None</code>), not for numbers or strings.</p></details>
+<details><summary>2. Python is "dynamically and strongly typed". What does each word mean?</summary><p>Dynamic: types are checked at runtime and belong to values, not variables. Strong: Python doesn't silently convert between types, so <code>"1" + 1</code> raises <code>TypeError</code> instead of returning <code>"11"</code>.</p></details>
+<details><summary>3. <code>a = [1]; b = a; b.append(2)</code>. What is <code>a</code>? And after <code>x = 1; y = x; x += 1</code>, what is <code>y</code>?</summary><p><code>a</code> is <code>[1, 2]</code>: both names point to one list, and the list was changed in place. <code>y</code> is still <code>1</code>: ints are immutable, so <code>x += 1</code> re-binds <code>x</code> to a new object.</p></details>
+<details><summary>4. Your function has <code>def f(n: int) -&gt; int</code>, and someone calls <code>f("5")</code>. What happens?</summary><p>Python doesn't check the hint. The call runs, and it fails later only if the code does something a string can't do. A type checker (mypy) would report the wrong call before you run it.</p></details>
+<details><summary>5. What does <code>-7 // 2</code> return, and why is it not <code>-3</code>?</summary><p><code>-4</code>. <code>//</code> is floor division: it rounds toward minus infinity, like <code>Math.floor(-3.5)</code>, not toward zero like <code>Math.trunc</code>.</p></details>
+<details><summary>6. Why do scripts use <code>if __name__ == "__main__":</code>?</summary><p>So the code under it runs only when the file is executed directly, not when the file is imported, for example by a test.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"Is Python statically or dynamically typed? Strongly or weakly?"</summary>
+<p>Example answer: "Dynamically and strongly typed. Types are attached to objects and checked at runtime, and Python doesn't do implicit conversions between unrelated types, so adding a string to an int raises a TypeError. On top of that, we use optional type hints and a static checker like mypy or Pyright, so in practice a modern codebase gets a lot of the safety of static typing."</p></details>
+<details><summary>"What's the difference between <code>is</code> and <code>==</code>?"</summary>
+<p>Example answer: "<code>==</code> calls the equality method and compares values. <code>is</code> compares identity, meaning whether two names refer to the same object. I use <code>is</code> only for singletons like <code>None</code>. Using <code>is</code> on ints or strings is a bug, because it depends on interpreter caching."</p></details>
+<details><summary>"How do variables work in Python? Does assignment copy data?"</summary>
+<p>Example answer: "Variables are names bound to objects. Assignment never copies; it binds a name to an existing object. So two names can share one mutable object, like a list, and a change through one name is visible through the other. With immutable objects like ints and strings, any 'change' creates a new object, so sharing is never visible. To copy, you do it explicitly, with <code>copy()</code> or the <code>copy</code> module."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li>Indentation is the syntax: <code>:</code> opens a block, 4 spaces, no braces or semicolons.</li>
+  <li>Everything is an object. Variables are names that point to objects, and assignment never copies.</li>
+  <li><code>==</code> compares values; <code>is</code> compares identity. Use <code>is</code> only with <code>None</code>.</li>
+  <li>Python is dynamic and <strong>strong</strong>: no silent coercion. Convert explicitly with <code>int()</code>, <code>str()</code>, <code>float()</code>.</li>
+  <li>Type hints look like TypeScript but are not enforced at runtime. A type checker reads them.</li>
+  <li>No <code>let</code>/<code>const</code>, no <code>++</code>, no block scope. Use <code>and</code>/<code>or</code>/<code>not</code>, <code>//</code>, chained comparisons and unpacking.</li>
+  <li>snake_case per PEP 8, logic in functions, and <code>if __name__ == "__main__": main()</code>.</li>
+</ul>
+
+<nav class="lesson-nav">
+  <a class="prev" href="M00-L03-ai-coding-agent.html"><small>← Previous</small>M00-L03 Working with an AI coding agent</a>
+  <a class="next" href=""><small>Next →</small>M01-L02 Strings, f-strings, numbers, booleans, None</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>
