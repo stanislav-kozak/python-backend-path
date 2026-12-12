@@ -1,10 +1,17 @@
-"""word-stats: show the most common words in a text file (see specs/word-stats.md)."""
-
-import string
-from collections import Counter
+"""Word statistics (agent's first version)."""
 
 
 def count_words(text: str) -> dict[str, int]:
-    """Count words case-insensitively, ignoring leading/trailing punctuation."""
-    words = (token.strip(string.punctuation).lower() for token in text.split())
-    return dict(Counter(word for word in words if word))
+    counts: dict[str, int] = {}
+    for word in text.split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+
+def top_words(counts: dict[str, int], n: int = 5) -> list[tuple[str, int]]:
+    return sorted(counts.items(), key=lambda item: item[1], reverse=True)[:n]
+
+
+if __name__ == "__main__":
+    sample = "Hello world, hello Python. Python is fun!"
+    print(top_words(count_words(sample)))
