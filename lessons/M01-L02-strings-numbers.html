@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M01-L02 · Strings, f-strings, numbers, booleans, None</title>
+<meta name="lesson-id" content="M01-L02">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">Module 01 · Python Core for JS Developers · Lesson M01-L02</div>
+  <h1>Strings, f-strings, numbers, booleans, None</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>45 min</b></span>
+    <span class="chip">Type: <b>Lesson</b></span>
+    <span class="chip">Requires: <b>M01-L01</b></span>
+  </div>
+  <p class="lead">These are the basic value types you'll use in every line of backend code. Most of them look like JavaScript, but the small differences cause real bugs: falsy empty lists, float money, banker's rounding, and <code>None</code> where you expected a value.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Create strings, slice them, and use the most common string methods.</li>
+    <li>Format output with f-strings and format specs (<code>:.2f</code>, <code>:,</code>, <code>:&gt;10</code>, <code>=</code>).</li>
+    <li>Choose between <code>int</code>, <code>float</code> and <code>Decimal</code>, and explain why <code>0.1 + 0.2 != 0.3</code>.</li>
+    <li>Know exactly which values are falsy in Python and where that differs from JavaScript.</li>
+    <li>Use <code>None</code> correctly: <code>is None</code>, <code>X | None</code> type hints, and safe defaults without <code>??</code>.</li>
+  </ul>
+</div>
+
+<div class="callout recall"><span class="title">Quick recall (from previous lessons)</span>
+  <ol>
+    <li>What is the difference between <code>==</code> and <code>is</code>? Which values do you compare with <code>is</code>?</li>
+    <li>What do <code>7 // 2</code>, <code>-7 // 2</code> and <code>7 / 7</code> return?</li>
+    <li><code>name = ""</code>. What does <code>name or "anonymous"</code> return, and why?</li>
+  </ol>
+  <details><summary>Answers</summary>
+    <ol>
+      <li><code>==</code> compares values; <code>is</code> checks that both names point to the same object. Use <code>is</code> only for <code>None</code> (and the <code>True</code>/<code>False</code> singletons).</li>
+      <li><code>3</code>, <code>-4</code> (floor division rounds toward minus infinity) and <code>1.0</code> (<code>/</code> always returns a float).</li>
+      <li><code>"anonymous"</code>. <code>or</code> returns the first truthy operand, and an empty string is falsy.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#strings">Strings: literals, indexing, slicing</a></li>
+    <li><a href="#methods">String methods you'll use every day</a></li>
+    <li><a href="#unicode">Unicode and bytes</a></li>
+    <li><a href="#fstrings">f-strings and format specs</a></li>
+    <li><a href="#numbers">Numbers: int and float</a></li>
+    <li><a href="#decimal">Money: Decimal</a></li>
+    <li><a href="#bool">Booleans and truthiness</a></li>
+    <li><a href="#none">None</a></li>
+    <li><a href="#bridge">JS → Python cheat sheet</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<div class="callout note"><span class="title">Setup for this lesson</span>
+<p>Create a practice project the same way as last time, from the repo root:</p>
+<pre data-label="terminal"><code class="language-bash">uv init --package --python 3.13 practice/M01-L02
+cd practice/M01-L02
+uv add --dev pytest ruff</code></pre>
+<p>Copy the <code>[tool.pytest.ini_options]</code> and <code>[tool.ruff]</code> sections from <code>practice/M01-L01/pyproject.toml</code>. Save each example as the file named above it and run it with <code>uv run python &lt;file&gt;.py</code>.</p>
+</div>
+
+<h2 id="strings">1. Strings: literals, indexing, slicing</h2>
+<p>A Python string (<code>str</code>) is an <strong>immutable</strong> sequence of Unicode characters. Single and double quotes mean exactly the same thing. There is no special "template literal" quote like JS backticks. Instead, you put an <code>f</code> before the quote (section 4).</p>
+<pre data-label="strings_basics.py"><code class="language-python">quote = 'She said "hi"'  # single quotes: handy when the text has "
+double = "It's fine"
+print(quote, double)
+
+multi = """Line one
+Line two"""
+print(multi)
+
+path = r"C:\new\table"  # raw string: backslashes stay as they are
+print(path)
+
+word = "python"
+print(len(word))  # 6
+print(word[0], word[-1])  # p n: negative index counts from the end
+print(word[0:2], word[2:], word[:-1])  # py thon pytho
+print(word[::-1])  # nohtyp: step -1 reverses
+print("th" in word)  # True: substring check
+print(word[10:], word[:100])  # slices never raise: '' and 'python'</code></pre>
+<ul>
+  <li><strong>Triple quotes</strong> (<code>"""..."""</code>) make a multi-line string. You saw them as docstrings in M01-L01.</li>
+  <li><strong>Raw strings</strong> (<code>r"..."</code>) don't treat <code>\</code> as an escape character. Use them for Windows paths and regular expressions. Without <code>r</code>, <code>"\n"</code> in <code>"C:\new"</code> becomes a newline.</li>
+  <li><strong>Slicing</strong> is <code>s[start:stop:step]</code>. <code>start</code> is included, <code>stop</code> is not. It works like JS <code>s.slice(start, stop)</code>, but it also takes a step and works on lists too (M01-L03).</li>
+  <li>An index out of range raises <code>IndexError</code>: <code>word[10]</code> crashes, but the slice <code>word[10:]</code> returns <code>''</code>. JS returns <code>undefined</code> for <code>word[10]</code> and keeps going.</li>
+</ul>
+<h3>Strings are immutable</h3>
+<pre data-label="REPL"><code class="language-python">&gt;&gt;&gt; word = "python"
+&gt;&gt;&gt; word[0] = "P"
+TypeError: 'str' object does not support item assignment
+&gt;&gt;&gt; word = "P" + word[1:]     # build a NEW string and re-bind the name
+&gt;&gt;&gt; word
+'Python'</code></pre>
+<p>Every string method returns a <strong>new</strong> string. <code>name.upper()</code> does not change <code>name</code>. This is the same as in JS.</p>
+
+<h2 id="methods">2. String methods you'll use every day</h2>
+<pre data-label="string_methods.py"><code class="language-python">raw = "  Alice@Example.COM \n"
+email = raw.strip().lower()
+print(email)  # alice@example.com
+user, domain = email.split("@")
+print(user, domain)  # alice example.com
+print(email.startswith("alice"), email.endswith(".com"))  # True True
+print(email.replace("example", "test"))  # alice@test.com
+print(email.removesuffix(".com"))  # alice@example
+print(email.find("@"), email.find("#"))  # 5 -1: -1 means "not found"
+print(email.count("e"))  # 3
+
+tags = ["python", "backend", "ai"]
+print(", ".join(tags))  # python, backend, ai
+
+csv_line = "a,b,,c"
+print(csv_line.split(","))  # ['a', 'b', '', 'c']
+messy = "  many   spaces  here "
+print(messy.split())  # ['many', 'spaces', 'here']: no argument = any whitespace
+print("42".isdigit(), "4.2".isdigit(), "-1".isdigit())  # True False False
+print("hello world".title())  # Hello World</code></pre>
+<table>
+  <tr><th>JavaScript</th><th>Python</th><th>Note</th></tr>
+  <tr><td><code>s.trim()</code></td><td><code>s.strip()</code></td><td>Also <code>lstrip()</code> / <code>rstrip()</code>. <code>s.strip("/")</code> removes given characters.</td></tr>
+  <tr><td><code>s.toLowerCase()</code></td><td><code>s.lower()</code></td><td>For case-insensitive compare, <code>s.casefold()</code> is the safest.</td></tr>
+  <tr><td><code>s.includes(x)</code></td><td><code>x in s</code></td><td>An operator, not a method</td></tr>
+  <tr><td><code>s.indexOf(x)</code></td><td><code>s.find(x)</code></td><td><code>s.index(x)</code> raises <code>ValueError</code> instead of returning -1</td></tr>
+  <tr><td><code>s.replaceAll(a, b)</code></td><td><code>s.replace(a, b)</code></td><td>Python's <code>replace</code> replaces <strong>all</strong> matches by default!</td></tr>
+  <tr><td><code>arr.join(", ")</code></td><td><code>", ".join(arr)</code></td><td>The separator is the object. All items must be strings.</td></tr>
+  <tr><td><code>s.padStart(5, "0")</code></td><td><code>s.zfill(5)</code>, <code>s.rjust(5, "0")</code></td><td>Or a format spec: <code>f"{n:05d}"</code></td></tr>
+  <tr><td><code>"ab".repeat(3)</code></td><td><code>"ab" * 3</code></td><td></td></tr>
+</table>
+<div class="callout warn"><span class="title">Build strings with <code>join</code>, not <code>+=</code> in a loop</span>
+<p>Strings are immutable, so <code>result += part</code> creates a new string each time. In a long loop, that can be slow. The Pythonic way is to collect the parts in a list and call <code>"".join(parts)</code> once at the end.</p>
+</div>
+
+<h2 id="unicode">3. Unicode and bytes</h2>
+<p>A Python <code>str</code> is a sequence of Unicode <strong>code points</strong> (one number per character). JavaScript strings are sequences of UTF-16 code units, so some characters count as 2 in JS.</p>
+<pre data-label="unicode_demo.py"><code class="language-python">emoji = "😀"
+print(len(emoji))  # 1   (JS: "😀".length === 2)
+
+city = "Київ"
+print(len(city), city.upper())  # 4 КИЇВ
+
+data = city.encode("utf-8")  # str -&gt; bytes
+print(data, len(data))  # b'\xd0\x9a\xd0\xb8\xd1\x97\xd0\xb2' 8
+print(data.decode("utf-8"))  # bytes -&gt; str: Київ</code></pre>
+<p><code>bytes</code> is a separate type for raw binary data: files, network packets, hashes. The rule in backend code: <strong>decode at the edges, work with <code>str</code> inside, encode at the edges</strong>. You'll mostly see <code>bytes</code> when you read HTTP bodies and files (M03-L05).</p>
+<div class="callout warn"><span class="title">Windows terminal</span>
+<p>If an emoji or Cyrillic text prints as <code>?</code> or crashes with <code>UnicodeEncodeError</code>, your terminal isn't using UTF-8. Windows Terminal with PowerShell 7 usually works. Otherwise, set the environment variable <code>PYTHONUTF8=1</code>.</p>
+</div>
+
+<h2 id="fstrings">4. f-strings and format specs</h2>
+<p>An <strong>f-string</strong> (formatted string literal) is Python's template literal: <code>f"Hi {name}"</code> = JS <code>`Hi ${name}`</code>. Any expression can go inside <code>{ }</code>. After a colon, you can add a <strong>format spec</strong>, a mini-language that controls how the value is shown.</p>
+<pre data-label="fstrings.py"><code class="language-python">name = "Ada"
+balance = 1234567.891
+rate = 0.075
+items = 3
+
+print(f"Hello, {name}!")  # Hello, Ada!
+print(f"{items} items cost {items * 9.99:.2f}")  # 3 items cost 29.97
+print(f"Balance: {balance:,.2f}")  # Balance: 1,234,567.89
+print(f"Balance: {balance:_.0f}")  # Balance: 1_234_568
+print(f"Rate: {rate:.1%}")  # Rate: 7.5%
+print(f"[{name:&lt;8}] [{name:&gt;8}] [{name:^8}] [{name:*^9}]")
+# [Ada     ] [     Ada] [  Ada   ] [***Ada***]
+print(f"Order #{42:05d}")  # Order #00042
+print(f"{name!r} vs {name}")  # 'Ada' vs Ada
+print(f"{items=}, {name=}")  # items=3, name='Ada'
+print(f"{{id}} is {items}")  # {id} is 3: double braces = literal { }
+print(f"{'nested quotes are OK':&gt;25}")  # right-aligned in 25 chars</code></pre>
+<table>
+  <tr><th>Spec</th><th>Meaning</th><th>Example → result</th></tr>
+  <tr><td><code>.2f</code></td><td>Fixed point, 2 decimals</td><td><code>f"{3.14159:.2f}"</code> → <code>3.14</code></td></tr>
+  <tr><td><code>,</code> or <code>_</code></td><td>Thousands separator</td><td><code>f"{1234567:,}"</code> → <code>1,234,567</code></td></tr>
+  <tr><td><code>.1%</code></td><td>Multiply by 100, add %</td><td><code>f"{0.075:.1%}"</code> → <code>7.5%</code></td></tr>
+  <tr><td><code>&lt;10</code> <code>&gt;10</code> <code>^10</code></td><td>Align left / right / center in 10 chars</td><td><code>f"{'id':&gt;4}"</code> → <code>  id</code></td></tr>
+  <tr><td><code>05d</code></td><td>Integer, pad with zeros to width 5</td><td><code>f"{42:05d}"</code> → <code>00042</code></td></tr>
+  <tr><td><code>!r</code></td><td>Use <code>repr()</code>: the developer view, with quotes</td><td><code>f"{'a'!r}"</code> → <code>'a'</code></td></tr>
+  <tr><td><code>=</code></td><td>Debug: print the expression and its value</td><td><code>f"{x=}"</code> → <code>x=3</code></td></tr>
+</table>
+<p>The general order is <code>{value:[fill][align][width][,][.precision][type]}</code>. You don't need to memorize it. Remember the common ones and look up the rest in the docs ("Format Specification Mini-Language").</p>
+<p>A real use: an aligned receipt with no extra libraries.</p>
+<pre data-label="receipt.py"><code class="language-python">"""Print an aligned receipt with f-string format specs."""
+
+WIDTH = 28
+
+coffee = 3.5
+cake = 12.25
+total = coffee * 2 + cake
+
+print("=" * WIDTH)
+print(f"{'Coffee x2':&lt;20}{coffee * 2:&gt;8.2f}")
+print(f"{'Cheesecake':&lt;20}{cake:&gt;8.2f}")
+print("-" * WIDTH)
+print(f"{'TOTAL':&lt;20}{total:&gt;8.2f}")</code></pre>
+<pre data-label="output"><code class="language-plaintext">============================
+Coffee x2               7.00
+Cheesecake             12.25
+----------------------------
+TOTAL                  19.25</code></pre>
+<div class="callout note"><span class="title">Other formatting styles you'll read</span>
+<p>Old code uses <code>"Hi {}".format(name)</code> and <code>"Hi %s" % name</code>. Prefer f-strings in new code. One exception: <strong>logging</strong> uses <code>logger.info("User %s logged in", user_id)</code> on purpose, so the string is built only when the message is really logged (M03-L04).</p>
+</div>
+
+<h2 id="numbers">5. Numbers: int and float</h2>
+<p>From M01-L01: <code>int</code> is exact and has unlimited size; <code>float</code> is a 64-bit IEEE 754 number, the same as a JS <code>number</code>. Mixing them gives a float.</p>
+<pre data-label="numbers_demo.py"><code class="language-python">import math
+
+whole, real, ratio = 10, 10.0, 10 / 2
+print(type(whole), type(real), type(ratio))  # int float float
+print(1_000_000 + 1)  # 1000001: underscores make big numbers readable
+print(0.1 + 0.2)  # 0.30000000000000004 (same as JS)
+print(0.1 + 0.2 == 0.3)  # False
+print(math.isclose(0.1 + 0.2, 0.3))  # True: compare floats with a tolerance
+print(round(2.5), round(3.5), round(2.675, 2))  # 2 4 2.67 (!)
+print(int(3.9), int(-3.9))  # 3 -3: int() cuts toward zero
+print(math.floor(-3.9), math.ceil(3.1))  # -4 4
+print(divmod(17, 5))  # (3, 2): quotient and remainder together
+print(abs(-7), min(3, 1, 2), max(3, 1, 2))  # 7 1 3
+print(int("ff", 16), hex(255), bin(5))  # 255 0xff 0b101
+print(float("inf") &gt; 10**100)  # True
+print(3 + 2.0)  # 5.0: int + float = float</code></pre>
+<div class="callout danger"><span class="title"><code>round()</code> is not school rounding</span>
+<p>Python's <code>round()</code> uses <strong>banker's rounding</strong> (round half to even): <code>round(2.5)</code> is <code>2</code>, <code>round(3.5)</code> is <code>4</code>. This avoids a bias when you round many numbers. JS <code>Math.round(2.5)</code> gives <code>3</code>. Also, <code>round(2.675, 2)</code> gives <code>2.67</code> because 2.675 can't be stored exactly as a float; it's really 2.67499999…. For money, don't use <code>round()</code> on floats at all. Use <code>Decimal</code>.</p>
+</div>
+<p>Converting text to numbers: <code>int("42")</code>, <code>float("4.2")</code>. They raise <code>ValueError</code> on bad input (<code>int("4.2")</code>, <code>int("abc")</code>). JS <code>parseInt("42px")</code> returns <code>42</code>; Python never guesses.</p>
+
+<h2 id="decimal">6. Money: Decimal</h2>
+<p><code>decimal.Decimal</code> stores decimal numbers exactly, like you write them on paper. It's in the standard library, and it's the usual choice for prices, balances and taxes in Python backends.</p>
+<pre data-label="money.py"><code class="language-python">from decimal import ROUND_HALF_UP, Decimal
+
+price = Decimal("19.99")
+total = price * 3
+print(total)  # 59.97
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))  # True
+print(Decimal(0.1))  # 0.1000000000000000055511151231257827021181583404541015625
+
+vat = (total * Decimal("0.2")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+print(vat)  # 11.99
+print(f"Total with VAT: {total + vat:,.2f}")  # Total with VAT: 71.96</code></pre>
+<ul>
+  <li><strong>Always create a Decimal from a string</strong>: <code>Decimal("0.1")</code>. <code>Decimal(0.1)</code> copies the float's error exactly, as the output shows.</li>
+  <li><code>quantize(Decimal("0.01"), rounding=...)</code> rounds to cents with the rounding rule <em>you</em> choose.</li>
+  <li><code>Decimal</code> works with <code>int</code> (<code>price * 3</code>), but <code>Decimal("1.5") + 0.5</code> raises <code>TypeError</code>: no silent mixing with float.</li>
+  <li>The other industry option: store money as an <code>int</code> number of cents (Stripe does this in its API). Both are fine. Floats are not.</li>
+</ul>
+
+<h2 id="bool">7. Booleans and truthiness</h2>
+<p><code>True</code> and <code>False</code> are capitalized. <code>bool</code> is a subclass of <code>int</code>: <code>True == 1</code> and <code>False == 0</code>. That's why <code>sum()</code> over booleans counts them, a trick you'll see later.</p>
+<p>In an <code>if</code> or with <code>and</code>/<code>or</code>/<code>not</code>, every value is either <strong>truthy</strong> or <strong>falsy</strong>. The rule in Python is simple: <strong>zero, empty and <code>None</code> are falsy</strong>. Everything else is truthy.</p>
+<pre data-label="truthiness.py"><code class="language-python">print(True + True)  # 2
+print(isinstance(True, int))  # True
+
+values = [0, 0.0, "", [], {}, None, "0", " ", [0], -1, float("nan")]
+for value in values:
+    print(f"{value!r:&gt;6} -&gt; {bool(value)}")
+
+print(bool("False"))  # True: any non-empty string is truthy!
+flag = " True "
+print(flag.strip().lower() in ("1", "true", "yes"))  # True: parse it yourself</code></pre>
+<pre data-label="output (the loop)"><code class="language-plaintext">     0 -&gt; False
+   0.0 -&gt; False
+    '' -&gt; False
+    [] -&gt; False
+    {} -&gt; False
+  None -&gt; False
+   '0' -&gt; True
+   ' ' -&gt; True
+   [0] -&gt; True
+    -1 -&gt; True
+   nan -&gt; True</code></pre>
+<table>
+  <tr><th>Value</th><th>JavaScript</th><th>Python</th></tr>
+  <tr><td>Empty list / array</td><td><code>[]</code> is <strong>truthy</strong></td><td><code>[]</code> is <strong>falsy</strong></td></tr>
+  <tr><td>Empty object / dict</td><td><code>{}</code> is <strong>truthy</strong></td><td><code>{}</code> is <strong>falsy</strong></td></tr>
+  <tr><td>NaN</td><td>falsy</td><td>truthy</td></tr>
+  <tr><td><code>"0"</code>, <code>" "</code></td><td>truthy</td><td>truthy</td></tr>
+  <tr><td><code>0</code>, <code>""</code>, null / None</td><td>falsy</td><td>falsy</td></tr>
+</table>
+<p>So the Pythonic check for "has items" is <code>if items:</code>, not <code>if len(items) &gt; 0:</code>. In JS you must write <code>arr.length &gt; 0</code>; in Python, PEP 8 recommends the short form. (The <code>for</code> loop above is covered in M01-L04; lists and dicts in M01-L03.)</p>
+
+<h2 id="none">8. None</h2>
+<p><code>None</code> is Python's only "no value" value. There is no separate <code>undefined</code>. Its type is <code>NoneType</code>, and there is exactly one <code>None</code> object, so you check it with <code>is</code>.</p>
+<pre data-label="none_demo.py"><code class="language-python">def greet(name: str) -&gt; None:
+    print(f"Hi, {name}")
+
+
+def page_size(requested: int | None) -&gt; int:
+    return requested if requested is not None else 20
+
+
+def page_size_buggy(requested: int | None) -&gt; int:
+    return requested or 20
+
+
+result = greet("Ada")  # Hi, Ada
+print(result)  # None: a function without return gives None
+print(type(None))  # &lt;class 'NoneType'&gt;
+print(page_size(None), page_size(0), page_size(50))  # 20 0 50
+print(page_size_buggy(None), page_size_buggy(0), page_size_buggy(50))  # 20 20 50</code></pre>
+<ul>
+  <li><code>int | None</code> in a type hint means "an int, or None". It's like TS <code>number | null</code>. You'll also see the older form <code>Optional[int]</code>.</li>
+  <li>Python has no <code>??</code>. Use <code>x if x is not None else default</code> when <code>0</code>, <code>""</code> or <code>False</code> are valid values. <code>x or default</code> is fine only when every falsy value should be replaced.</li>
+  <li>No <code>?.</code> either. You check for <code>None</code> before you use the value.</li>
+</ul>
+<pre data-label="none_error.py"><code class="language-python">user_name: str | None = None
+print(user_name.upper())</code></pre>
+<pre data-label="terminal: uv run python none_error.py"><code class="language-plaintext">Traceback (most recent call last):
+  File "...\none_error.py", line 2, in &lt;module&gt;
+    print(user_name.upper())
+          ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'upper'</code></pre>
+<p>This is Python's version of <em>"Cannot read properties of undefined"</em>, and it's the most common runtime error in Python backends. A type checker (mypy, Pyright) catches it before runtime: it knows <code>user_name</code> might be <code>None</code>. One more reason to write <code>| None</code> honestly in your hints.</p>
+
+<h2 id="bridge">9. JS → Python cheat sheet</h2>
+<div class="callout bridge"><span class="title">JS → Python</span>
+<table>
+  <tr><th>JavaScript / TypeScript</th><th>Python</th></tr>
+  <tr><td><code>`Total: ${total.toFixed(2)}`</code></td><td><code>f"Total: {total:.2f}"</code></td></tr>
+  <tr><td><code>n.toLocaleString("en-US")</code></td><td><code>f"{n:,}"</code></td></tr>
+  <tr><td><code>s.length</code></td><td><code>len(s)</code></td></tr>
+  <tr><td><code>s.slice(1, 3)</code>, <code>s.at(-1)</code></td><td><code>s[1:3]</code>, <code>s[-1]</code></td></tr>
+  <tr><td><code>s.split("").reverse().join("")</code></td><td><code>s[::-1]</code></td></tr>
+  <tr><td><code>parseInt(s, 10)</code>, <code>parseFloat(s)</code></td><td><code>int(s)</code>, <code>float(s)</code> (strict: raise <code>ValueError</code>)</td></tr>
+  <tr><td><code>Math.round(x)</code></td><td><code>round(x)</code> (banker's rounding!)</td></tr>
+  <tr><td><code>Math.trunc(x)</code>, <code>Math.floor(x)</code></td><td><code>int(x)</code>, <code>math.floor(x)</code></td></tr>
+  <tr><td><code>Number.EPSILON</code> tricks</td><td><code>math.isclose(a, b)</code></td></tr>
+  <tr><td><code>null</code>, <code>undefined</code></td><td><code>None</code></td></tr>
+  <tr><td><code>a ?? b</code></td><td><code>a if a is not None else b</code></td></tr>
+  <tr><td><code>user?.name</code></td><td><code>user.name if user is not None else None</code></td></tr>
+  <tr><td><code>if (arr.length)</code></td><td><code>if arr:</code></td></tr>
+  <tr><td><code>Boolean(x)</code>, <code>!!x</code></td><td><code>bool(x)</code></td></tr>
+</table>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong>Expecting a method to change the string</strong> → <code>name.strip()</code> alone does nothing. Write <code>name = name.strip()</code>.</li>
+  <li><strong>Using float for money</strong> → cents get lost in sums and rounding. Use <code>Decimal("...")</code> or integer cents.</li>
+  <li><strong>Creating <code>Decimal(0.1)</code> from a float</strong> → you keep the float's error. Pass a string.</li>
+  <li><strong>Trusting <code>round()</code> to round half up</strong> → <code>round(2.5) == 2</code>. Use <code>Decimal.quantize(..., rounding=ROUND_HALF_UP)</code> when the business rule says "half up".</li>
+  <li><strong><code>bool("False")</code></strong> → <code>True</code>. Parse config strings yourself (pydantic-settings does this for you in M03-L05).</li>
+  <li><strong><code>value or default</code> when 0 or "" is valid</strong> → the valid value gets replaced. Check <code>is None</code>.</li>
+  <li><strong><code>if x == None</code></strong> → works, but Ruff flags it (E711). Write <code>if x is None</code>.</li>
+  <li><strong>Joining non-strings</strong> → <code>", ".join([1, 2])</code> raises <code>TypeError</code>. Convert first: <code>", ".join(str(n) for n in nums)</code> (generator syntax comes in M01-L04).</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>string literal</dt><dd>A string written directly in the code, like <code>"hello"</code>.</dd>
+  <dt>escape character</dt><dd>The backslash <code>\</code>, which gives the next character a special meaning, like <code>\n</code> for a new line.</dd>
+  <dt>raw string</dt><dd>A string with an <code>r</code> prefix, where backslashes are normal characters.</dd>
+  <dt>slice</dt><dd>A part of a sequence, taken with <code>[start:stop:step]</code>. The stop position is not included.</dd>
+  <dt>code point</dt><dd>The number that Unicode gives to one character. A Python <code>str</code> is a sequence of code points.</dd>
+  <dt>encode / decode</dt><dd>Turn text into bytes with an encoding such as UTF-8, and turn bytes back into text.</dd>
+  <dt>f-string</dt><dd>A string with an <code>f</code> prefix where expressions inside <code>{ }</code> are evaluated and inserted.</dd>
+  <dt>format spec</dt><dd>The part after <code>:</code> inside <code>{ }</code> that controls how a value looks: width, alignment, decimals.</dd>
+  <dt>repr</dt><dd>The "developer" text form of a value, which you'd type in code to create it (strings get quotes).</dd>
+  <dt>floating point</dt><dd>A binary number format with limited precision. Many decimal fractions, like 0.1, can't be stored exactly.</dd>
+  <dt>banker's rounding</dt><dd>Rounding a .5 value to the nearest even number: 2.5 → 2, 3.5 → 4.</dd>
+  <dt>truthy / falsy</dt><dd>Whether a value counts as true or false in a condition.</dd>
+  <dt>sentinel</dt><dd>A special value that means "nothing here" or "not set". <code>None</code> is the usual one.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Work in <code>practice/M01-L02/</code> (see the setup box at the top). Every file must pass <code>uv run ruff check .</code> and <code>uv run ruff format --check .</code>. Use type hints on every function.</p>
+
+<div class="exercise"><h3>Exercise 1 — Profile card <span class="level easy">easy</span></h3>
+<p>Write <code>card.py</code> with these variables: <code>name = "Ada Lovelace"</code>, <code>role = "backend engineer"</code>, <code>score = 0.985</code>, <code>commits = 12345</code>. Print exactly this, using only f-strings and format specs (no manual spaces in the text):</p>
+<pre data-label="expected output"><code class="language-plaintext">+----------------------------+
+| Name     Ada Lovelace      |
+| Role     BACKEND ENGINEER  |
+| Score    98.5%             |
+| Commits  12,345            |
++----------------------------+</code></pre>
+<details><summary>Hint</summary><p>Every line is 30 characters wide. Each row is <code>"| "</code> + a 9-character label + a 17-character value + <code>" |"</code>. A width and a type can go in the same spec, for example <code>{score:&lt;17.1%}</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Predict the output <span class="level easy">easy</span></h3>
+<p>Don't run it yet. In <code>NOTES.md</code>, write what each line prints and why, in one short sentence. Then save it as <code>predict.py</code>, run it, and fix your notes.</p>
+<pre data-label="predict.py"><code class="language-python">word = "backend"
+print(word[1:4], word[-3:], word[::2])
+print(len("😀"), "py" * 3)
+print(f"{7 / 2:.0f}", round(4.5), int(-2.7))
+print(bool([]), bool("0"), True + 1)
+print(None or "guest", 0 or None)
+print("a-b-c".split("-", 1))</code></pre>
+<details><summary>Hint</summary><p>Line 3 has two traps with the same cause: what does Python do with an exact .5? For line 5, <code>or</code> returns the last operand if none is truthy. For line 6, check <code>help(str.split)</code> in the REPL.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Text helpers with tests <span class="level medium">medium</span></h3>
+<p>Create <code>text_tools.py</code> with two functions, and <code>tests/test_text_tools.py</code> with at least 3 tests for each:</p>
+<ul>
+  <li><code>slugify(title: str) -&gt; str</code>: <code>"  Hello   Python World "</code> → <code>"hello-python-world"</code>. Lowercase, words joined by single hyphens, no spaces at the ends.</li>
+  <li><code>mask_email(email: str) -&gt; str</code>: <code>"alice@example.com"</code> → <code>"a***e@example.com"</code>: keep the first and last letter of the name part and replace the middle with exactly 3 stars. If the name part has 1 or 2 characters, return <code>"***@" + domain</code>. Write in the docstring what happens with surrounding spaces and uppercase letters, and test that decision.</li>
+</ul>
+<details><summary>Hint</summary><p><code>slugify</code> fits in one line: think about what <code>split()</code> with no argument does with many spaces. For <code>mask_email</code>, unpack <code>name, domain = email.split("@")</code> and use <code>name[0]</code>, <code>name[-1]</code> and <code>len(name)</code>. Test the edge cases first: a 1-character name, a 2-character name, a 3-character name.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — Prices with Decimal <span class="level hard">hard</span></h3>
+<p>Create <code>prices.py</code> with three functions and <code>tests/test_prices.py</code>:</p>
+<ul>
+  <li><code>parse_price(raw: str) -&gt; Decimal</code>: accepts <code>"19.99"</code>, <code>" $1,299.50 "</code>, <code>"$5"</code>. Invalid input may crash for now (errors come in M01-L07).</li>
+  <li><code>add_vat(net: Decimal, rate: Decimal) -&gt; Decimal</code>: returns the gross price, rounded half up to cents. <code>add_vat(Decimal("0.82"), Decimal("0.25"))</code> must return <code>Decimal("1.03")</code>.</li>
+  <li><code>format_price(amount: Decimal) -&gt; str</code>: <code>Decimal("1299.5")</code> → <code>"$1,299.50"</code>.</li>
+</ul>
+<p>Then, in a comment in your test file, explain why <code>round(0.82 * 1.25, 2)</code> gives a different answer. Run it in the REPL first.</p>
+<details><summary>Hint</summary><p>Chain string methods to clean the input before you call <code>Decimal(...)</code>: <code>strip</code>, <code>removeprefix</code>, <code>replace</code>. Keep the rounding step in a module constant like <code>CENT = Decimal("0.01")</code>. Format specs work with <code>Decimal</code> too.</p></details>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. What does <code>"python"[1:-1]</code> return? And <code>"python"[10]</code>?</summary><p><code>"ytho"</code>: start at index 1, stop before the last character. <code>"python"[10]</code> raises <code>IndexError</code>. Only slices are forgiving about out-of-range positions.</p></details>
+<details><summary>2. You call <code>email.lower()</code>, but <code>email</code> still has capital letters. Why?</summary><p>Strings are immutable. <code>lower()</code> returns a new string, and you didn't assign it: <code>email = email.lower()</code>.</p></details>
+<details><summary>3. Write an f-string that prints <code>price = 1234.5</code> as <code>$1,234.50</code>, right-aligned in 12 characters.</summary><p><code>f"{'$' + f'{price:,.2f}':&gt;12}"</code> works, but the clear way is two steps: <code>text = f"${price:,.2f}"</code> then <code>f"{text:&gt;12}"</code>. Readability counts.</p></details>
+<details><summary>4. Why is <code>0.1 + 0.2 == 0.3</code> <code>False</code>, and what do you use instead?</summary><p>Floats are binary fractions; 0.1 and 0.2 can't be stored exactly, so the sum is 0.30000000000000004. Compare floats with <code>math.isclose()</code> (or <code>pytest.approx</code> in tests). For money, use <code>Decimal</code> or integer cents.</p></details>
+<details><summary>5. Which of these are falsy in Python: <code>[]</code>, <code>"0"</code>, <code>0.0</code>, <code>{}</code>, <code>" "</code>, <code>None</code>?</summary><p><code>[]</code>, <code>0.0</code>, <code>{}</code> and <code>None</code>. <code>"0"</code> and <code>" "</code> are non-empty strings, so they're truthy. Note: <code>[]</code> and <code>{}</code> are truthy in JavaScript.</p></details>
+<details><summary>6. <code>timeout = config_timeout or 30</code>. When is this a bug?</summary><p>When <code>0</code> is a valid value (for example "no timeout"). <code>0</code> is falsy, so it becomes 30. Use <code>config_timeout if config_timeout is not None else 30</code>.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"How would you handle money in Python? What's wrong with float?"</summary>
+<p>Example answer: "Floats are binary, so values like 0.1 can't be represented exactly, and errors build up in sums and rounding. For money, I use <code>decimal.Decimal</code>, created from strings, and round with <code>quantize</code> and an explicit rounding mode like <code>ROUND_HALF_UP</code>, because the business usually defines the rule. Another common option is storing integer minor units, like cents. In the database, I'd use a <code>NUMERIC</code> column, never <code>FLOAT</code>."</p></details>
+<details><summary>"Strings are immutable in Python. What does that mean in practice?"</summary>
+<p>Example answer: "You can't change a string in place: every method returns a new string, and item assignment raises a TypeError. That makes strings safe to share and usable as dict keys, because their hash never changes. The practical cost is that building a big string with <code>+=</code> in a loop can create many temporary objects, so the idiom is to collect parts in a list and use <code>str.join</code> once."</p></details>
+<details><summary>"What is truthiness? Any pitfalls?"</summary>
+<p>Example answer: "In a boolean context, every object is true or false. False, None, zero of any numeric type and empty collections are falsy; everything else is truthy. The pitfalls: using <code>x or default</code> when 0 or an empty string is a valid value, and testing <code>if x:</code> when you really mean <code>if x is not None:</code>. Also, <code>bool('False')</code> is True, so config strings must be parsed explicitly."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li>Strings are immutable Unicode sequences. Slice with <code>[start:stop:step]</code>; every method returns a new string.</li>
+  <li>Know the daily methods: <code>strip</code>, <code>split</code>, <code>join</code>, <code>replace</code>, <code>startswith</code>, <code>lower</code>, <code>removeprefix</code>, plus the <code>in</code> operator.</li>
+  <li>f-strings with format specs (<code>.2f</code>, <code>,</code>, <code>%</code>, <code>&lt; &gt; ^</code>, <code>=</code>) replace almost all manual formatting.</li>
+  <li><code>int</code> is exact; <code>float</code> isn't. Compare floats with <code>math.isclose</code>. <code>round()</code> uses banker's rounding.</li>
+  <li>Money: <code>Decimal("...")</code> from strings plus <code>quantize</code>, or integer cents. Never float.</li>
+  <li>Falsy: <code>False</code>, <code>None</code>, zero, empty. Unlike JS, <code>[]</code> and <code>{}</code> are falsy.</li>
+  <li><code>None</code> is the only "no value". Check it with <code>is None</code>, write <code>X | None</code> in hints, and use <code>if ... is not None else</code> instead of <code>??</code>.</li>
+</ul>
+
+<nav class="lesson-nav">
+  <a class="prev" href="M01-L01-syntax-variables.html"><small>← Previous</small>M01-L01 Syntax, variables and the Python mental model</a>
+  <a class="next" href=""><small>Next →</small>M01-L03 Collections: list, tuple, set, dict</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>

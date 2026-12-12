@@ -16,6 +16,7 @@
 - M00-L02 · lessons/M00-L02-git-workflow.html
 - M00-L03 · lessons/M00-L03-ai-coding-agent.html
 - M01-L01 · lessons/M01-L01-syntax-variables.html
+- M01-L02 · lessons/M01-L02-strings-numbers.html
 
 ## Projects
 | Project | Repo | Status |
