@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M01-L03 · Collections: list, tuple, set, dict</title>
+<meta name="lesson-id" content="M01-L03">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1f; --muted:#66666d; --border:#e6e3dc;
+  --accent:#2f6fed; --accent-soft:#eaf1ff;
+  --green:#1d8556; --green-soft:#e7f6ee;
+  --amber:#a86400; --amber-soft:#fff4e0;
+  --violet:#6d4ed8; --violet-soft:#f1edff;
+  --red:#c8372d; --red-soft:#fdecea;
+  --code-bg:#0f172a; --inline-code:#efece5;
+}
+[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1b1e; --text:#e8e8ea; --muted:#a0a0a8; --border:#2c2d31;
+  --accent:#7aa3ff; --accent-soft:#1c2740;
+  --green:#4cc38a; --green-soft:#15261d;
+  --amber:#f0b44c; --amber-soft:#2a2114;
+  --violet:#a891ff; --violet-soft:#221d36;
+  --red:#ff7b72; --red-soft:#2d1716;
+  --code-bg:#0b0d12; --inline-code:#26272b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.72 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:56px 24px 96px}
+a{color:var(--accent)}
+h1{font-size:2.1rem;line-height:1.2;margin:.3em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.45rem;margin:2.4em 0 .6em;padding-top:.4em;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:1.12rem;margin:1.8em 0 .4em}
+p,li{max-width:72ch}
+code{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+:not(pre)>code{background:var(--inline-code);padding:.12em .4em;border-radius:5px}
+pre{position:relative;background:var(--code-bg);color:#e6edf3;border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.55;font-size:15px;margin:1.1em 0}
+pre code.hljs{background:transparent;padding:0}
+pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:#ffffff1a;color:#cbd5e1;border:1px solid #ffffff26;border-radius:6px;padding:3px 8px;cursor:pointer;opacity:.75}
+pre .copy:hover{opacity:1}
+pre[data-label]::before{content:attr(data-label);display:block;font:12px system-ui;color:#94a3b8;margin-bottom:8px;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.95rem;background:var(--surface)}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:.85em;background:var(--surface)}
+
+/* header */
+.crumbs{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1.4em}
+.chip{font-size:.82rem;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 11px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:600}
+.lead{font-size:1.1rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px;margin:1.3em 0;border-left:4px solid}
+.callout>:first-child{margin-top:0}.callout>:last-child{margin-bottom:0}
+.callout .title{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.35em}
+.goals{background:var(--accent-soft);border-color:var(--accent)} .goals .title{color:var(--accent)}
+.bridge{background:var(--violet-soft);border-color:var(--violet)} .bridge .title{color:var(--violet)}
+.note{background:var(--green-soft);border-color:var(--green)} .note .title{color:var(--green)}
+.warn{background:var(--amber-soft);border-color:var(--amber)} .warn .title{color:var(--amber)}
+.danger{background:var(--red-soft);border-color:var(--red)} .danger .title{color:var(--red)}
+.recall{background:var(--surface);border:1px dashed var(--border);border-left:4px solid var(--muted)}
+
+/* glossary */
+dl.glossary{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+dl.glossary dt{font-weight:700}
+dl.glossary dd{margin:0;color:var(--muted)}
+
+/* exercises */
+.exercise{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:1.1em 0}
+.exercise h3{margin-top:0}
+.level{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.level.easy{background:var(--green-soft);color:var(--green)}
+.level.medium{background:var(--amber-soft);color:var(--amber)}
+.level.hard{background:var(--red-soft);color:var(--red)}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:.7em 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5em}
+
+/* toolbar + nav */
+.toolbar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:10}
+.toolbar button,.toolbar a{font:13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.toolbar button.done{background:var(--green);color:#fff;border-color:var(--green)}
+nav.lesson-nav{display:flex;justify-content:space-between;gap:12px;margin-top:3em;padding-top:1.4em;border-top:1px solid var(--border)}
+nav.lesson-nav a{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--text)}
+nav.lesson-nav a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+nav.lesson-nav a.next{text-align:right}
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.93rem}
+.toc ol{margin:.3em 0;padding-left:1.2em}
+
+@media (max-width:600px){main{padding:64px 16px 72px}h1{font-size:1.7rem}dl.glossary{grid-template-columns:1fr}}
+@media print{.toolbar,pre .copy{display:none}body{background:#fff}details{break-inside:avoid}details:not([open]) > *:not(summary){display:block}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a href="../index.html" title="Lesson library">☰ Library</a>
+  <button id="themeBtn" title="Toggle theme">☾ Theme</button>
+  <button id="doneBtn">Mark as done</button>
+</div>
+<main>
+<!-- LESSON CONTENT START -->
+<header>
+  <div class="crumbs">M01 — Python Core for JS Developers · Lesson M01-L03</div>
+  <h1>Collections: list, tuple, set, dict</h1>
+  <div class="chips">
+    <span class="chip">⏱ <b>40 min</b></span>
+    <span class="chip">Type: <b>Theory + practice</b></span>
+    <span class="chip">Requires: <b>M01-L01, M01-L02</b></span>
+  </div>
+  <p class="lead">Python has four built-in collections where JavaScript has two (Array and Object), and picking the right one makes your code shorter, faster and safer.</p>
+</header>
+
+<div class="callout goals"><span class="title">Learning goals</span>
+  <ul>
+    <li>Create, read, change and sort lists, and know which methods change a list in place.</li>
+    <li>Use tuples for fixed records and unpacking, including <code>*rest</code>.</li>
+    <li>Use sets to remove duplicates, check membership fast and compare groups (<code>&amp;</code>, <code>|</code>, <code>-</code>).</li>
+    <li>Work with dicts safely: <code>get</code>, <code>in</code>, <code>items()</code>, merging with <code>|</code>, and hashable keys.</li>
+    <li>Count and group data with <code>Counter</code> and <code>defaultdict</code>.</li>
+    <li>Choose the right collection with Big-O in mind, and write correct type hints for each one.</li>
+  </ul>
+</div>
+
+<div class="callout recall"><span class="title">Quick recall (from previous lessons)</span>
+  <ol>
+    <li>What does <code>"backend"[::-1]</code> return? And <code>"backend"[2:5]</code>?</li>
+    <li>Why do you write <code>Decimal("0.1")</code> and not <code>Decimal(0.1)</code>?</li>
+    <li>Is an empty list truthy or falsy in Python? And in JavaScript?</li>
+  </ol>
+  <details><summary>Answers</summary>
+    <ol>
+      <li><code>"dnekcab"</code> (step -1 reverses) and <code>"cke"</code> (index 2 up to, but not including, 5).</li>
+      <li><code>Decimal(0.1)</code> copies the float's binary error exactly. A string gives the exact decimal value.</li>
+      <li>Falsy in Python (empty = falsy), truthy in JavaScript. In Python, <code>if items:</code> means "has items".</li>
+    </ol>
+  </details>
+</div>
+
+<div class="toc"><strong>In this lesson</strong>
+  <ol>
+    <li><a href="#overview">The big picture: four collections</a></li>
+    <li><a href="#list">list: the everyday sequence</a></li>
+    <li><a href="#sorting">Sorting, and copy vs reference</a></li>
+    <li><a href="#tuple">tuple: fixed records and unpacking</a></li>
+    <li><a href="#set">set: unique items and fast membership</a></li>
+    <li><a href="#dict">dict: key → value</a></li>
+    <li><a href="#collections">Counter and defaultdict</a></li>
+    <li><a href="#choose">Choosing a collection: Big-O</a></li>
+    <li><a href="#bridge">JS → Python cheat sheet</a></li>
+    <li><a href="#practice">Exercises, quiz, interview corner</a></li>
+  </ol>
+</div>
+
+<div class="callout note"><span class="title">Setup for this lesson</span>
+<p>Create a practice project the same way as last time, from the repo root:</p>
+<pre data-label="terminal"><code class="language-bash">uv init --package --python 3.13 practice/M01-L03
+cd practice/M01-L03
+uv add --dev pytest ruff</code></pre>
+<p>Copy the <code>[tool.pytest.ini_options]</code> and <code>[tool.ruff]</code> sections from <code>practice/M01-L02/pyproject.toml</code>. Save each example as the file named above it and run it with <code>uv run python &lt;file&gt;.py</code>.</p>
+</div>
+
+<h2 id="overview">1. The big picture: four collections</h2>
+<table>
+  <tr><th>Type</th><th>Literal</th><th>Ordered</th><th>Mutable</th><th>Duplicates</th><th>Closest JS/TS</th><th>Typical use</th></tr>
+  <tr><td><code>list</code></td><td><code>[1, 2, 3]</code></td><td>yes</td><td>yes</td><td>yes</td><td><code>Array</code></td><td>A sequence of similar items that grows: rows, results, tasks</td></tr>
+  <tr><td><code>tuple</code></td><td><code>(1, "a")</code></td><td>yes</td><td><strong>no</strong></td><td>yes</td><td><code>readonly [number, string]</code></td><td>A fixed record: a point, a DB row, a return of two values</td></tr>
+  <tr><td><code>set</code></td><td><code>{1, 2, 3}</code></td><td><strong>no</strong></td><td>yes</td><td><strong>no</strong></td><td><code>Set</code></td><td>Unique items, fast <code>in</code> checks, compare groups</td></tr>
+  <tr><td><code>dict</code></td><td><code>{"a": 1}</code></td><td>insertion order</td><td>yes</td><td>keys unique</td><td><code>Object</code> / <code>Map</code></td><td>Lookup by key: JSON, config, caches, indexes</td></tr>
+</table>
+<p>Two words you'll see all the time:</p>
+<ul>
+  <li><strong>Mutable</strong> means you can change the object after you create it (add, remove, replace items). <strong>Immutable</strong> means you can't; you can only build a new one. You already know one immutable type: <code>str</code>.</li>
+  <li><strong>Hashable</strong> means the object has a fixed <em>hash</em> (a number computed from its value) that never changes. Only hashable objects can be set items or dict keys. Immutable built-ins (<code>int</code>, <code>str</code>, <code>tuple</code> of hashables) are hashable; <code>list</code>, <code>dict</code> and <code>set</code> are not.</li>
+</ul>
+
+<h2 id="list">2. list: the everyday sequence</h2>
+<p>A <code>list</code> is an ordered, mutable sequence. It's the Python version of a JS array. Indexing and slicing work exactly like with strings (M01-L02).</p>
+<pre data-label="lists_basics.py"><code class="language-python">langs: list[str] = ["python", "typescript", "go"]
+print(len(langs), langs[0], langs[-1])  # 3 python go
+
+langs.append("rust")  # add one item at the end
+langs.insert(1, "sql")  # add at a position
+langs.extend(["c", "zig"])  # add many items at the end
+print(langs)
+
+last = langs.pop()  # remove and return the last item
+first = langs.pop(0)  # remove and return the item at index 0
+print(first, last)  # python zig
+
+langs.remove("go")  # remove the first item with this VALUE
+print(langs)  # ['sql', 'typescript', 'rust', 'c']
+print("rust" in langs, langs.index("rust"))  # True 2
+
+langs[0] = "SQL"  # lists are mutable: change in place
+del langs[1]  # delete by index
+print(langs)  # ['SQL', 'rust', 'c']
+print(langs[:2], langs + ["java"], [0] * 3)</code></pre>
+<pre data-label="output"><code class="language-plaintext">3 python go
+['python', 'sql', 'typescript', 'go', 'rust', 'c', 'zig']
+python zig
+['sql', 'typescript', 'rust', 'c']
+True 2
+['SQL', 'rust', 'c']
+['SQL', 'rust'] ['SQL', 'rust', 'c', 'java'] [0, 0, 0]</code></pre>
+<ul>
+  <li><strong>Type hints:</strong> <code>list[str]</code> = TS <code>string[]</code>. Since Python 3.9 you use the built-in name directly; old code imports <code>List</code> from <code>typing</code>.</li>
+  <li><code>append(x)</code> adds <strong>one</strong> item. <code>extend(items)</code> adds <strong>each</strong> item. <code>langs.append(["c", "zig"])</code> would add one nested list.</li>
+  <li><code>remove(x)</code> and <code>index(x)</code> raise <code>ValueError</code> if <code>x</code> is not in the list. Check with <code>in</code> first, or handle the error (M01-L07).</li>
+  <li>A list can hold mixed types (<code>[1, "a", None]</code>), but in real code a list should hold items of <strong>one</strong> kind. Mixed fixed-size data is a job for a tuple.</li>
+</ul>
+
+<h2 id="sorting">3. Sorting, and copy vs reference</h2>
+<p>There are two ways to sort, and mixing them up is a classic bug:</p>
+<pre data-label="sorting.py"><code class="language-python">nums = [10, 9, 1, 5]
+result = nums.sort()  # sorts IN PLACE and returns None
+print(result, nums)  # None [1, 5, 9, 10]
+
+words = ["banana", "Cherry", "apple"]
+print(sorted(words))  # ['Cherry', 'apple', 'banana']: uppercase first
+print(sorted(words, key=str.lower))  # ['apple', 'banana', 'Cherry']
+print(sorted(words, key=len, reverse=True))  # ['banana', 'Cherry', 'apple']
+print(words)  # ['banana', 'Cherry', 'apple']: sorted() made a new list
+
+nums.reverse()
+print(nums, min(nums), max(nums), sum(nums))  # [10, 9, 5, 1] 1 10 25</code></pre>
+<ul>
+  <li><code>list.sort()</code> changes the list and returns <code>None</code>. <code>sorted(x)</code> returns a <strong>new</strong> list and works on any collection (even a set or a string). This "mutating methods return <code>None</code>" rule is true for all Python built-ins: <code>append</code>, <code>sort</code>, <code>reverse</code>, <code>add</code>, <code>update</code>…</li>
+  <li><code>key=</code> takes a <strong>function</strong> that is called on each item; items are compared by its result. Here we pass existing functions (<code>str.lower</code>, <code>len</code>). Custom key functions with <code>lambda</code> come in M01-L05.</li>
+  <li>Good news vs JS: <code>[10, 9, 1].sort()</code> in JS gives <code>[1, 10, 9]</code> because JS compares as strings by default. Python compares numbers as numbers. Python's sort is also <strong>stable</strong>: equal items keep their original order (see <code>banana</code> and <code>Cherry</code>, both length 6).</li>
+</ul>
+<h3>Copy vs reference</h3>
+<p>A variable is a name that points to an object (M01-L01). Assignment never copies a list; it adds a second name for the <strong>same</strong> list. This is exactly like JS arrays and objects.</p>
+<pre data-label="aliasing.py"><code class="language-python">a = [1, 2, 3]
+b = a  # b is a second name for the SAME list
+b.append(4)
+print(a)  # [1, 2, 3, 4]
+
+c = a.copy()  # a new list (also: a[:] or list(a))
+c.append(5)
+print(a, c)  # [1, 2, 3, 4] [1, 2, 3, 4, 5]
+
+grid = [[0] * 3] * 2  # trap: 2 references to ONE inner list
+grid[0][0] = 1
+print(grid)  # [[1, 0, 0], [1, 0, 0]]</code></pre>
+<div class="callout warn"><span class="title"><code>copy()</code> is shallow</span>
+<p><code>a.copy()</code> creates a new outer list, but the items inside are the same objects. For nested lists or dicts, use <code>copy.deepcopy(a)</code>, like JS <code>structuredClone</code>. The right way to build the grid above is <code>[[0] * 3 for _ in range(2)]</code>, a list comprehension (M01-L04). Mutability and references get a full lesson in M01-L06.</p>
+</div>
+
+<h2 id="tuple">4. tuple: fixed records and unpacking</h2>
+<p>A <code>tuple</code> is an ordered, <strong>immutable</strong> sequence. Use it when the number of items is fixed and each position has a meaning: <code>(lat, lng)</code>, <code>(status_code, body)</code>, a row from a database.</p>
+<pre data-label="tuples.py"><code class="language-python">def min_max(values: list[int]) -&gt; tuple[int, int]:
+    return min(values), max(values)  # returns ONE tuple
+
+
+point: tuple[float, float] = (50.45, 30.52)
+lat, lng = point  # unpacking
+print(lat, lng)  # 50.45 30.52
+
+single = (42,)  # the comma makes the tuple
+print(type(single).__name__, single)  # tuple (42,)
+
+rgb = 255, 128, 0  # parentheses are optional
+print(rgb, rgb[0], len(rgb))  # (255, 128, 0) 255 3
+
+low, high = min_max([3, 9, 1])
+print(low, high)  # 1 9
+
+first, *rest = [1, 2, 3, 4]  # star unpacking
+print(first, rest)  # 1 [2, 3, 4]
+head, *_, tail = "python"  # works on any sequence
+print(head, tail)  # p n
+
+a, b = 1, 2
+a, b = b, a  # swap without a temp variable
+print(a, b)  # 2 1</code></pre>
+<ul>
+  <li><strong>The comma makes the tuple, not the parentheses.</strong> <code>(42)</code> is just the number 42. <code>(42,)</code> is a tuple with one item. <code>()</code> is an empty tuple.</li>
+  <li><strong>Unpacking</strong> = JS destructuring: <code>lat, lng = point</code> is <code>const [lat, lng] = point</code>. The number of names must match the number of items, or you get <code>ValueError: too many values to unpack</code>.</li>
+  <li><code>*rest</code> collects "everything else" into a <strong>list</strong>, like <code>...rest</code> in JS. <code>_</code> is the convention for "I don't need this value".</li>
+  <li>A function that "returns two values" really returns one tuple. This is very common in Python.</li>
+  <li><strong>Type hints:</strong> <code>tuple[int, str]</code> = exactly two items, an int then a str. <code>tuple[int, ...]</code> = any number of ints.</li>
+</ul>
+<pre data-label="REPL"><code class="language-python">&gt;&gt;&gt; point = (50.45, 30.52)
+&gt;&gt;&gt; point[0] = 0
+TypeError: 'tuple' object does not support item assignment
+&gt;&gt;&gt; {point: "Kyiv"}          # immutable, so it can be a dict key
+{(50.45, 30.52): 'Kyiv'}</code></pre>
+<div class="callout note"><span class="title">Why have tuples at all?</span>
+<p>Immutability is a promise: no function can change your data by accident. Tuples are also hashable (so they can be dict keys and set items) and slightly smaller and faster than lists. Later you'll often replace plain tuples with <code>NamedTuple</code> or <code>@dataclass(frozen=True)</code> to give fields names (M02-L04).</p>
+</div>
+
+<h2 id="set">5. set: unique items and fast membership</h2>
+<p>A <code>set</code> is an unordered collection of <strong>unique</strong>, hashable items. It works like a JS <code>Set</code>, but with real math operators.</p>
+<pre data-label="sets_demo.py"><code class="language-python">raw_tags = ["python", "backend", "python"]
+tags = set(raw_tags)
+print(len(tags))  # 2: duplicates are dropped
+
+emails = ["a@x.com", "b@x.com", "a@x.com", "c@x.com"]
+print(len(set(emails)))  # 3 unique emails
+print(list(dict.fromkeys(emails)))  # remove duplicates AND keep order
+
+print(type({}).__name__, type(set()).__name__)  # dict set
+
+mine = {"python", "sql", "docker"}
+job = {"python", "fastapi", "docker", "aws"}
+print(sorted(mine &amp; job))  # ['docker', 'python']: in both
+print(sorted(mine | job))  # all skills from both sets
+print(sorted(job - mine))  # ['aws', 'fastapi']: job wants, I lack
+print(sorted(mine ^ job))  # in exactly one of the sets
+print({"python"} &lt;= mine)  # True: subset check
+
+mine.add("fastapi")
+mine.discard("php")  # no error if missing (remove() would raise KeyError)
+print("fastapi" in mine)  # True</code></pre>
+<pre data-label="output"><code class="language-plaintext">2
+3
+['a@x.com', 'b@x.com', 'c@x.com']
+dict set
+['docker', 'python']
+['aws', 'docker', 'fastapi', 'python', 'sql']
+['aws', 'fastapi']
+['aws', 'fastapi', 'sql']
+True
+True</code></pre>
+<table>
+  <tr><th>Operator</th><th>Method</th><th>Meaning</th></tr>
+  <tr><td><code>a &amp; b</code></td><td><code>a.intersection(b)</code></td><td>Items in both</td></tr>
+  <tr><td><code>a | b</code></td><td><code>a.union(b)</code></td><td>Items in either</td></tr>
+  <tr><td><code>a - b</code></td><td><code>a.difference(b)</code></td><td>Items in <code>a</code> but not in <code>b</code></td></tr>
+  <tr><td><code>a ^ b</code></td><td><code>a.symmetric_difference(b)</code></td><td>Items in exactly one</td></tr>
+  <tr><td><code>a &lt;= b</code></td><td><code>a.issubset(b)</code></td><td>Every item of <code>a</code> is in <code>b</code></td></tr>
+</table>
+<div class="callout danger"><span class="title"><code>{}</code> is an empty dict, not an empty set</span>
+<p>Curly braces with items make a set (<code>{1, 2}</code>), but empty braces make a dict. For an empty set, write <code>set()</code>.</p>
+</div>
+<ul>
+  <li><strong>Sets have no order.</strong> Printing a set of strings can show a different order on each run (Python randomizes string hashes for security). That's why the examples print <code>sorted(...)</code>. Never write tests that depend on set order.</li>
+  <li>To remove duplicates and <strong>keep</strong> the original order, use <code>list(dict.fromkeys(items))</code>: dict keys are unique and keep insertion order.</li>
+  <li><code>frozenset</code> is the immutable (and hashable) version of <code>set</code>.</li>
+</ul>
+
+<h2 id="dict">6. dict: key → value</h2>
+<p>A <code>dict</code> maps keys to values. It's what you use for JS objects <em>and</em> JS <code>Map</code>s. Parsed JSON in Python is just dicts and lists, so you'll use dicts all day in backend code.</p>
+<pre data-label="dicts_demo.py"><code class="language-python">user: dict[str, str | int] = {"name": "Ada", "age": 36}
+print(user["name"])  # Ada
+print(user.get("email"))  # None: no error for a missing key
+print(user.get("email", "n/a"))  # n/a: your own default
+
+user["email"] = "ada@example.com"  # add a key
+user["age"] = 37  # update a key
+print("email" in user, len(user))  # True 3: "in" checks KEYS
+
+age = user.pop("age")  # remove and return
+del user["email"]
+print(age, user)  # 37 {'name': 'Ada'}
+
+prices = {"coffee": 3.5, "cake": 4.25, "tea": 2.0}
+print(list(prices))  # ['coffee', 'cake', 'tea']: insertion order kept
+print(list(prices.values()))  # [3.5, 4.25, 2.0]
+for item, price in prices.items():
+    print(f"{item:&lt;8}{price:&gt;6.2f}")
+
+defaults = {"page": 1, "size": 20}
+overrides = {"size": 50}
+print(defaults | overrides)  # {'page': 1, 'size': 50}: right side wins
+print({**defaults, **overrides})  # the same, older syntax
+
+cache: dict[tuple[int, int], str] = {(0, 0): "origin"}  # tuple as a key
+print(cache[(0, 0)])  # origin</code></pre>
+<pre data-label="output"><code class="language-plaintext">Ada
+None
+n/a
+True 3
+37 {'name': 'Ada'}
+['coffee', 'cake', 'tea']
+[3.5, 4.25, 2.0]
+coffee    3.50
+cake      4.25
+tea       2.00
+{'page': 1, 'size': 50}
+{'page': 1, 'size': 50}
+origin</code></pre>
+<h3>Missing keys raise an error</h3>
+<pre data-label="REPL"><code class="language-python">&gt;&gt;&gt; user = {"name": "Ada"}
+&gt;&gt;&gt; user["email"]
+KeyError: 'email'
+&gt;&gt;&gt; user.name
+AttributeError: 'dict' object has no attribute 'name'
+&gt;&gt;&gt; {["a"]: 1}
+TypeError: unhashable type: 'list'</code></pre>
+<ul>
+  <li>JS gives <code>undefined</code> for a missing property; Python raises <code>KeyError</code>. Use <code>d[key]</code> when the key <strong>must</strong> exist (a crash shows the bug early). Use <code>d.get(key, default)</code> when missing is normal.</li>
+  <li>No dot access: always <code>user["name"]</code>. (Objects with attributes come in M02-L01.)</li>
+  <li>Keys can be any hashable value: <code>str</code>, <code>int</code>, <code>tuple</code>… In JS, object keys are always strings: <code>{1: "a"}</code> has the key <code>"1"</code>. In Python, <code>1</code> and <code>"1"</code> are different keys.</li>
+  <li>Iterating a dict gives its <strong>keys</strong>. Use <code>.items()</code> for key-value pairs (like <code>Object.entries</code>) and <code>.values()</code> for values. (The <code>for</code> loop is covered in M01-L04.)</li>
+  <li>Since Python 3.7, dicts keep <strong>insertion order</strong>, the same as a JS <code>Map</code>.</li>
+  <li><strong>Type hints:</strong> <code>dict[str, int]</code> = TS <code>Record&lt;string, number&gt;</code>. A dict with fixed, different-typed fields (like <code>user</code> above) is better typed with <code>TypedDict</code> or a Pydantic model (M02-L08, M02-L09).</li>
+</ul>
+
+<h2 id="collections">7. Counter and defaultdict</h2>
+<p>Counting things and grouping things are two of the most common tasks in backend code: logs, analytics, reports. The standard library module <code>collections</code> has a tool for each.</p>
+<pre data-label="counting.py"><code class="language-python">from collections import Counter, defaultdict
+
+words = "the cat and the hat and the bat".split()
+counts = Counter(words)
+print(counts.most_common(2))  # [('the', 3), ('and', 2)]
+print(counts["dog"])  # 0: missing keys count as zero
+
+orders = [("ada", "coffee"), ("bob", "tea"), ("ada", "cake")]
+
+by_user: defaultdict[str, list[str]] = defaultdict(list)
+for name, item in orders:
+    by_user[name].append(item)  # a missing key gets a new empty list
+print(dict(by_user))  # {'ada': ['coffee', 'cake'], 'bob': ['tea']}
+
+plain: dict[str, list[str]] = {}
+for name, item in orders:
+    plain.setdefault(name, []).append(item)  # the same with a plain dict
+print(plain)</code></pre>
+<ul>
+  <li><code>Counter</code> is a dict subclass that counts hashable items. <code>most_common(n)</code> returns the top <em>n</em> as a list of <code>(item, count)</code> tuples.</li>
+  <li><code>defaultdict(list)</code> calls <code>list()</code> to create a value the first time you use a missing key. <code>defaultdict(int)</code> starts counts at <code>0</code>. You pass the <em>function</em> <code>list</code>, not <code>list()</code>.</li>
+  <li><code>setdefault(key, default)</code> does the same job on a plain dict: "return the value, and if the key is missing, insert <code>default</code> first".</li>
+</ul>
+
+<h2 id="choose">8. Choosing a collection: Big-O</h2>
+<p><strong>Big-O</strong> notation describes how the time of an operation grows with the number of items <em>n</em>. <code>O(1)</code> = constant time, no matter the size. <code>O(n)</code> = time grows with the size.</p>
+<table>
+  <tr><th>Operation</th><th><code>list</code></th><th><code>set</code> / <code>dict</code></th></tr>
+  <tr><td><code>x in c</code></td><td>O(n): checks items one by one</td><td>O(1) on average: one hash lookup</td></tr>
+  <tr><td>Get by index / key</td><td>O(1)</td><td>O(1) on average</td></tr>
+  <tr><td>Add at the end / add</td><td>O(1) (<code>append</code>)</td><td>O(1) on average</td></tr>
+  <tr><td>Insert / remove at the start</td><td>O(n): every item moves</td><td>—</td></tr>
+  <tr><td>Remove by value</td><td>O(n)</td><td>O(1) on average</td></tr>
+</table>
+<pre data-label="membership_speed.py"><code class="language-python">import timeit
+
+data_list = list(range(100_000))
+data_set = set(data_list)
+
+list_time = timeit.timeit("99_999 in data", globals={"data": data_list}, number=1_000)
+set_time = timeit.timeit("99_999 in data", globals={"data": data_set}, number=1_000)
+print(f"list: {list_time:.4f}s  set: {set_time:.6f}s")
+print(f"set is about {list_time / set_time:,.0f}x faster here")</code></pre>
+<pre data-label="output (your numbers will differ)"><code class="language-plaintext">list: 0.4335s  set: 0.000018s
+set is about 23,818x faster here</code></pre>
+<p>A quick decision guide:</p>
+<ul>
+  <li>Ordered items that change → <code>list</code>.</li>
+  <li>A fixed record, or a value you need as a dict key → <code>tuple</code>.</li>
+  <li>"Have I seen this?", unique values, comparing groups → <code>set</code>.</li>
+  <li>Look up something by an ID or a name → <code>dict</code>.</li>
+  <li>A queue where you add at one end and take from the other → <code>collections.deque</code> (O(1) at both ends; <code>list.pop(0)</code> is O(n)).</li>
+</ul>
+<div class="callout note"><span class="title">Industry practice</span>
+<p>A very common performance fix in code review: a loop that checks <code>if user_id in big_list</code> for every row. That's O(n) inside a loop, so O(n²) overall. Building <code>allowed = set(big_list)</code> once makes the whole thing O(n). The same idea is behind database indexes (M06-L04).</p>
+</div>
+
+<h2 id="bridge">9. JS → Python cheat sheet</h2>
+<div class="callout bridge"><span class="title">JS → Python</span>
+<table>
+  <tr><th>JavaScript / TypeScript</th><th>Python</th></tr>
+  <tr><td><code>const xs: number[] = []</code></td><td><code>xs: list[int] = []</code></td></tr>
+  <tr><td><code>xs.push(x)</code> / <code>xs.push(...ys)</code></td><td><code>xs.append(x)</code> / <code>xs.extend(ys)</code></td></tr>
+  <tr><td><code>xs.pop()</code> / <code>xs.shift()</code></td><td><code>xs.pop()</code> / <code>xs.pop(0)</code></td></tr>
+  <tr><td><code>xs.includes(x)</code></td><td><code>x in xs</code></td></tr>
+  <tr><td><code>xs.length</code></td><td><code>len(xs)</code></td></tr>
+  <tr><td><code>[...xs]</code>, <code>xs.slice()</code></td><td><code>xs.copy()</code>, <code>xs[:]</code></td></tr>
+  <tr><td><code>[...xs, ...ys]</code></td><td><code>xs + ys</code> or <code>[*xs, *ys]</code></td></tr>
+  <tr><td><code>xs.toSorted()</code> / <code>xs.sort()</code></td><td><code>sorted(xs)</code> / <code>xs.sort()</code></td></tr>
+  <tr><td><code>const [a, ...rest] = xs</code></td><td><code>a, *rest = xs</code></td></tr>
+  <tr><td><code>readonly [number, string]</code></td><td><code>tuple[int, str]</code></td></tr>
+  <tr><td><code>new Set(xs)</code>, <code>s.has(x)</code></td><td><code>set(xs)</code>, <code>x in s</code></td></tr>
+  <tr><td><code>[...new Set(xs)]</code></td><td><code>list(dict.fromkeys(xs))</code></td></tr>
+  <tr><td><code>Record&lt;string, number&gt;</code>, <code>Map</code></td><td><code>dict[str, int]</code></td></tr>
+  <tr><td><code>obj.key</code>, <code>obj["key"]</code></td><td><code>d["key"]</code> (no dot access)</td></tr>
+  <tr><td><code>obj.key ?? "n/a"</code></td><td><code>d.get("key", "n/a")</code></td></tr>
+  <tr><td><code>"key" in obj</code></td><td><code>"key" in d</code></td></tr>
+  <tr><td><code>Object.keys / values / entries(obj)</code></td><td><code>d.keys()</code> / <code>d.values()</code> / <code>d.items()</code></td></tr>
+  <tr><td><code>{...a, ...b}</code></td><td><code>a | b</code> or <code>{**a, **b}</code></td></tr>
+  <tr><td><code>delete obj.key</code></td><td><code>del d["key"]</code> or <code>d.pop("key", None)</code></td></tr>
+  <tr><td><code>structuredClone(obj)</code></td><td><code>copy.deepcopy(obj)</code></td></tr>
+</table>
+</div>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><strong><code>items = items.sort()</code></strong> → <code>items</code> is now <code>None</code>. Either <code>items.sort()</code> alone, or <code>items = sorted(items)</code>.</li>
+  <li><strong><code>b = a</code> to "copy" a list</strong> → both names point to one list. Use <code>a.copy()</code>, or <code>copy.deepcopy(a)</code> for nested data.</li>
+  <li><strong><code>[[0] * 3] * 3</code></strong> → three references to one inner list. Use a comprehension (M01-L04).</li>
+  <li><strong><code>empty = {}</code> to make a set</strong> → that's a dict. Use <code>set()</code>.</li>
+  <li><strong><code>("admin")</code> as a one-item tuple</strong> → it's just a string, and <code>"a" in ("admin")</code> is a substring check that returns <code>True</code>! Write <code>("admin",)</code>.</li>
+  <li><strong><code>d[key]</code> for optional keys</strong> → <code>KeyError</code> in production. Use <code>d.get(key)</code> and handle <code>None</code>.</li>
+  <li><strong><code>x in some_list</code> inside a loop over many rows</strong> → O(n²). Convert the list to a set once.</li>
+  <li><strong>Relying on set order</strong> → flaky output and flaky tests. Sort when order matters.</li>
+  <li><strong><code>append</code> vs <code>extend</code></strong> → <code>xs.append([1, 2])</code> adds one nested list, not two items.</li>
+</ul>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>collection</dt><dd>An object that holds other objects, like a list, tuple, set or dict.</dd>
+  <dt>sequence</dt><dd>An ordered collection you can index by position: <code>str</code>, <code>list</code>, <code>tuple</code>.</dd>
+  <dt>mutable / immutable</dt><dd>Can / cannot be changed after it is created.</dd>
+  <dt>in place</dt><dd>Changing the existing object instead of creating a new one. <code>list.sort()</code> sorts in place.</dd>
+  <dt>hash</dt><dd>A number computed from a value. Sets and dicts use it to find items fast.</dd>
+  <dt>hashable</dt><dd>Has a hash that never changes. Only hashable objects can be set items or dict keys.</dd>
+  <dt>unpacking</dt><dd>Assigning the items of a sequence to several names at once: <code>a, b = pair</code>.</dd>
+  <dt>alias</dt><dd>A second name that points to the same object.</dd>
+  <dt>shallow / deep copy</dt><dd>A shallow copy copies only the outer collection; a deep copy also copies everything inside it.</dd>
+  <dt>stable sort</dt><dd>A sort that keeps equal items in their original order.</dd>
+  <dt>Big-O notation</dt><dd>A way to describe how the cost of an operation grows with the input size, like O(1) or O(n).</dd>
+  <dt>key function</dt><dd>A function passed as <code>key=</code> that turns each item into the value used for sorting or comparing.</dd>
+</dl>
+
+<h2 id="practice">Exercises</h2>
+<p>Work in <code>practice/M01-L03/</code> (see the setup box at the top). Every file must pass <code>uv run ruff check .</code> and <code>uv run ruff format --check .</code> (except <code>predict.py</code>, see Exercise 2). Use type hints on every function. A simple <code>for</code> loop is fine where you need one; M01-L04 goes deeper.</p>
+
+<div class="exercise"><h3>Exercise 1 — Pick the collection <span class="level easy">easy</span></h3>
+<p>In <code>NOTES.md</code>, choose the best type (with a full type hint, like <code>dict[str, int]</code>) for each case and explain why in one sentence:</p>
+<ol>
+  <li>The IDs of users who already got a welcome email, checked for every new event.</li>
+  <li>A GPS coordinate passed between functions.</li>
+  <li>The last 20 log lines, in order, to show on a page.</li>
+  <li>HTTP status code → reason text (<code>404</code> → <code>"Not Found"</code>).</li>
+  <li>A cache of results for <code>(user_id, date)</code> pairs.</li>
+  <li>The permissions of a role, to check <code>"notes:write" in perms</code>.</li>
+</ol>
+<details><summary>Hint</summary><p>Ask three questions each time: Does order matter? Will it change? Do I look things up by value or by key? Case 5 needs a key made of two values: which collection can be a dict key?</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 2 — Predict the output <span class="level easy">easy</span></h3>
+<p>Don't run it yet. In <code>NOTES.md</code>, write what each <code>print</code> shows and why. Then save it as <code>predict.py</code>, run it, and fix your notes. Finally, run <code>uv run ruff format --diff predict.py</code> and explain what the formatter wants to change on line 3, and why that change helps the reader.</p>
+<pre data-label="predict.py"><code class="language-python">nums = [3, 1, 2]
+print(nums.sort(), nums)
+item = "coffee",
+print(type(item).__name__, len(item))
+flags = [1, True, 1.0]
+print(len(set(flags)), type({}).__name__)
+config = {"debug": False}
+print(config.get("debug", True), config.get("port", 8000))
+x, *y = "abc"
+print(x, y)
+a = [1, 2]
+b = a
+b += [3]
+print(a, a is b)</code></pre>
+<details><summary>Hint</summary><p>Line 5: remember from M01-L02 that <code>True == 1</code>, and that sets compare items with <code>==</code> and hashes. Line 7: <code>get</code> returns the default only when the key is <strong>missing</strong>, not when the value is falsy. The last line: <code>+=</code> on a list works like <code>extend</code>.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 3 — Skill matcher <span class="level medium">medium</span></h3>
+<p>Create <code>skills.py</code> and <code>tests/test_skills.py</code> (at least 4 tests):</p>
+<pre data-label="skills.py (signature)"><code class="language-python">def match_skills(candidate: list[str], job: list[str]) -&gt; tuple[list[str], list[str], float]:
+    """Return (matched, missing, score)."""</code></pre>
+<ul>
+  <li>Compare case-insensitively and ignore spaces around names: <code>" Python"</code> and <code>"python"</code> are the same skill.</li>
+  <li><code>matched</code>: job skills the candidate has. <code>missing</code>: job skills the candidate lacks. Both sorted alphabetically, lowercase, no duplicates.</li>
+  <li><code>score</code>: the share of unique job skills that match, from <code>0.0</code> to <code>1.0</code>, rounded to 2 decimals.</li>
+  <li>Decide what happens when <code>job</code> is empty. Write the decision in the docstring and test it.</li>
+</ul>
+<details><summary>Hint</summary><p>Normalize first: build a set of <code>skill.strip().lower()</code> values (a short loop that calls <code>add</code> is fine). After that, the core logic is two set operators and <code>len()</code>. Return <code>sorted(...)</code>, because sets have no order and your tests need a stable result.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 4 — Group emails by domain <span class="level medium">medium</span></h3>
+<p>Create <code>emails.py</code> with <code>group_by_domain(emails: list[str]) -&gt; dict[str, list[str]]</code> and tests:</p>
+<ul>
+  <li><code>["Ann@Gmail.com", "bob@ukr.net", "ann@gmail.com", "cat@gmail.com"]</code> → <code>{"gmail.com": ["ann@gmail.com", "cat@gmail.com"], "ukr.net": ["bob@ukr.net"]}</code>.</li>
+  <li>Emails are lowercased; duplicates appear once; each list keeps the order of first appearance.</li>
+  <li>The result must be a plain <code>dict</code>, not a <code>defaultdict</code> (check it in a test with <code>type(result) is dict</code>). Why might an API layer care about this?</li>
+</ul>
+<details><summary>Hint</summary><p>Clean the list first: <code>dict.fromkeys</code> removes duplicates and keeps order. Then group with <code>defaultdict(list)</code> or <code>setdefault</code>. <code>email.split("@")</code> gives you the domain; <code>str.rpartition("@")</code> is a safer choice, check it in the REPL.</p></details>
+</div>
+
+<div class="exercise"><h3>Exercise 5 — Order report <span class="level hard">hard</span></h3>
+<p>Create <code>orders.py</code> and <code>tests/test_orders.py</code>. An order is a tuple <code>(customer, product, quantity)</code>:</p>
+<pre data-label="orders.py (signatures)"><code class="language-python">type Order = tuple[str, str, int]
+
+
+def totals_by_customer(orders: list[Order]) -&gt; dict[str, dict[str, int]]:
+    """{"ada": {"coffee": 3, "cake": 1}, ...}: total quantity per product, per customer."""
+
+
+def top_products(orders: list[Order], n: int) -&gt; list[tuple[str, int]]:
+    """The n products with the biggest total quantity, biggest first."""</code></pre>
+<p>(<code>type Order = ...</code> is a <em>type alias</em>, a short name for a long type, like TS <code>type Order = [string, string, number]</code>. Python 3.12+ syntax.)</p>
+<ul>
+  <li>Test these cases: an empty list, the same product ordered twice by one customer, <code>n</code> bigger than the number of products, and <code>n = 0</code>.</li>
+  <li>When two products have the same total, which one comes first? Find out what <code>Counter.most_common</code> does (read <code>help(Counter.most_common)</code>), decide if that's acceptable, and write your decision in a test.</li>
+  <li>Bonus: make sure <code>totals_by_customer</code> does not change the input list.</li>
+</ul>
+<details><summary>Hint</summary><p>For the nested dict, the outer value is itself a dict of counts: <code>defaultdict(Counter)</code> is one option, but then convert everything to plain dicts before returning. For <code>top_products</code>, build one <code>Counter</code>; <code>counter[product] += qty</code> works even for new keys.</p></details>
+</div>
+
+<h2>Self-check quiz</h2>
+<details><summary>1. What is the difference between <code>nums.sort()</code> and <code>sorted(nums)</code>?</summary><p><code>nums.sort()</code> sorts the list in place and returns <code>None</code>; it works only on lists. <code>sorted(nums)</code> returns a new sorted list and leaves the original unchanged; it works on any collection.</p></details>
+<details><summary>2. What is <code>type(("admin"))</code>? How do you make a tuple with one item?</summary><p><code>str</code>. Parentheses alone don't make a tuple; the comma does: <code>("admin",)</code>.</p></details>
+<details><summary>3. Why can't a list be a dict key, but a tuple can?</summary><p>Dict keys must be hashable: their hash must never change. A list is mutable, so its hash could change after it's stored, and the dict couldn't find it again. A tuple of hashable items is immutable, so it's hashable.</p></details>
+<details><summary>4. <code>user = {"name": "Ada"}</code>. What do <code>user["age"]</code> and <code>user.get("age")</code> do?</summary><p><code>user["age"]</code> raises <code>KeyError: 'age'</code>. <code>user.get("age")</code> returns <code>None</code> (or the default you pass as the second argument).</p></details>
+<details><summary>5. How do you remove duplicates from a list and keep the original order?</summary><p><code>list(dict.fromkeys(items))</code>. <code>list(set(items))</code> removes duplicates but loses the order.</p></details>
+<details><summary>6. You check <code>if email in blocked_emails</code> for 1 million events, and <code>blocked_emails</code> is a list of 50,000 items. What's the problem and the fix?</summary><p>Each check is O(n), so it's up to 50,000 comparisons per event. Convert it once: <code>blocked = set(blocked_emails)</code>. Each check becomes O(1) on average.</p></details>
+
+<h2>Interview corner</h2>
+<details><summary>"What's the difference between a list and a tuple? When do you use each?"</summary>
+<p>Example answer: "Both are ordered sequences. A list is mutable, so I use it for a group of similar items that can grow or change, like query results. A tuple is immutable, so I use it for a fixed record where each position has a meaning, like coordinates or a function that returns two values. Because tuples are immutable, they're hashable when their items are, so they can be dict keys or set items. They're also a bit lighter in memory. When the fields need names, I move to a NamedTuple or a frozen dataclass."</p></details>
+<details><summary>"How does a Python dict work, and why is lookup O(1)?"</summary>
+<p>Example answer: "A dict is a hash table. When you store a key, Python computes its hash and uses it to choose a slot in an internal array, so a lookup computes the hash again and goes straight to that slot instead of scanning all items. That's O(1) on average; with many hash collisions it can get worse, but that's rare. This is why keys must be hashable and must not change. Since Python 3.7, dicts also keep insertion order, as part of the language specification."</p></details>
+<details><summary>"When would you use a set instead of a list?"</summary>
+<p>Example answer: "When I need unique items or fast membership checks. <code>x in set</code> is O(1) on average, while <code>x in list</code> is O(n), so turning a lookup list into a set is a common fix for slow loops. Sets also give me intersection, union and difference, for example to compare permissions or find changed IDs between two syncs. The trade-offs: sets have no order, and items must be hashable."</p></details>
+
+<h2>Summary</h2>
+<ul>
+  <li><code>list</code>: ordered and mutable. Mutating methods (<code>append</code>, <code>sort</code>, …) change the list and return <code>None</code>.</li>
+  <li><code>tuple</code>: ordered and immutable; the comma makes it. Use it for fixed records and unpacking (<code>a, *rest = xs</code>).</li>
+  <li><code>set</code>: unique, unordered, O(1) membership, math operators. <code>{}</code> is a dict; an empty set is <code>set()</code>.</li>
+  <li><code>dict</code>: key → value, insertion-ordered, keys must be hashable. <code>d[k]</code> raises <code>KeyError</code>; <code>d.get(k, default)</code> doesn't. Merge with <code>a | b</code>.</li>
+  <li>Assignment never copies: use <code>.copy()</code> (shallow) or <code>copy.deepcopy()</code>.</li>
+  <li><code>Counter</code> counts, <code>defaultdict</code> groups. Convert to a plain <code>dict</code> before you return data from a function or an API.</li>
+  <li>Type hints: <code>list[int]</code>, <code>tuple[int, str]</code>, <code>tuple[int, ...]</code>, <code>set[str]</code>, <code>dict[str, int]</code>.</li>
+</ul>
+
+<nav class="lesson-nav">
+  <a class="prev" href="M01-L02-strings-numbers.html"><small>← Previous</small>M01-L02 Strings, f-strings, numbers, booleans, None</a>
+  <a class="next" href=""><small>Next →</small>M01-L04 Control flow, loops, comprehensions, match statement</a>
+</nav>
+<!-- LESSON CONTENT END -->
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var id = (document.querySelector('meta[name="lesson-id"]')||{}).content || location.pathname;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var root = document.documentElement;
+  var theme = get('pbp-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').onclick = function(){
+    theme = theme === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', theme); set('pbp-theme', theme);
+  };
+  var btn = document.getElementById('doneBtn');
+  function paint(){var d = get('pbp-done:'+id)==='1'; btn.textContent = d ? '✓ Done' : 'Mark as done'; btn.classList.toggle('done', d);}
+  btn.onclick = function(){ set('pbp-done:'+id, get('pbp-done:'+id)==='1' ? '0' : '1'); paint(); };
+  paint();
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b = document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick = function(){
+      var t = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){});
+    };
+    pre.appendChild(b);
+  });
+  if (window.hljs) { try { hljs.highlightAll(); } catch(e){} }
+  document.querySelectorAll('nav.lesson-nav a').forEach(function(a){ if(!a.getAttribute('href') || a.getAttribute('href').indexOf('{{')===0){a.style.visibility='hidden'} });
+})();
+</script>
+</body>
+</html>
