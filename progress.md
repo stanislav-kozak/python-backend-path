@@ -19,6 +19,7 @@
 - M01-L01 · lessons/M01-L01-syntax-variables.html
 - M01-L02 · lessons/M01-L02-strings-numbers.html
 - M01-L03 · lessons/M01-L03-collections.html
+- M01-L04 · lessons/M01-L04-control-flow.html
 
 ## Projects
 | Project | Repo | Status |
