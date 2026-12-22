@@ -16,7 +16,8 @@ Follow all tutor rules here:
 - Portfolio projects P1–P5 live in **separate GitHub repositories**, not here
 
 ## Claude Code workflow
-- "next lesson" → read `progress.md`, find the next item in `curriculum.md`, write it to `lessons/<ID>-<slug>.html` based on `templates/lesson-template.html`.
+- "next lesson" → **always create a new lesson file.** Find the first item in `curriculum.md` that is not in "Lessons created" in `progress.md`, and write it to `lessons/<ID>-<slug>.html` based on `templates/lesson-template.html`. Never stop because a lesson file already exists or because earlier lessons are not "Completed".
+- Before publishing a lesson, save every example to the scratchpad, run it with `uv run --no-project python`, and paste the **real** output into the lesson.
 - After creating a lesson:
   1. In `index.html`, set `file` for that lesson ID in the `COURSE` data (for example `file: "lessons/M01-L01-syntax.html"`).
   2. Update the previous lesson's "Next →" link to point to the new file.
